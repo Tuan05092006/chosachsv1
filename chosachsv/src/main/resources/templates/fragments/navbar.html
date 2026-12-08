@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Scroll Progress Bar -->
+<div th:fragment="scroll-progress" id="scroll-progress" class="scroll-progress-bar"></div>
+
+<!-- Navbar Fragment -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-custom">
+    <div class="container-fluid px-3 px-lg-4 px-xl-5">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <div class="brand-logo-icon">
+                <i class="bi bi-book-half"></i>
+            </div>
+            <span class="d-flex align-items-center">
+                <span>Chợ Sách</span>
+                <span class="brand-badge">SV</span>
+            </span>
+        </a>
+
+        <!-- Mobile Toggler -->
+        <button class="navbar-toggler border-0 shadow-none p-1" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+            <!-- Navigation Menu -->
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
+                <li class="nav-item">
+                    <a class="nav-link nav-link-custom" th:href="@{/}">
+                        <i class="bi bi-house-door-fill text-primary"></i>
+                        <span>Trang chủ</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-link-custom" th:href="@{/san-pham}">
+                        <i class="bi bi-journal-bookmark-fill text-primary"></i>
+                        <span>Sản phẩm</span>
+                    </a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link nav-link-custom dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-grid-fill text-primary"></i>
+                        <span>Danh mục</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-animated shadow-lg border-0 mt-2 p-2 rounded-3">
+                        <li>
+                            <a class="dropdown-item py-2 fw-semibold d-flex align-items-center gap-2 rounded-2" th:href="@{/}">
+                                <i class="bi bi-collection text-secondary"></i>
+                                <span>Tất cả danh mục</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li th:each="cat : ${categories}">
+                            <a class="dropdown-item py-2 d-flex align-items-center gap-2 rounded-2" th:href="@{/(categoryId=${cat.id})}">
+                                <i class="bi bi-tag-fill text-primary small"></i>
+                                <span th:text="${cat.name}">Ngành học</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-link-custom" th:href="@{/#contact-section}">
+                        <i class="bi bi-headset text-primary"></i>
+                        <span>Liên hệ</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Search Bar in Navbar -->
+            <form class="nav-search-box my-2 my-lg-0 me-lg-2" th:action="@{/}" method="get">
+                <i class="bi bi-search search-icon"></i>
+                <input class="form-control" type="search" name="keyword" th:value="${keyword}" placeholder="Tìm sách, tác giả..." aria-label="Tìm kiếm sách">
+                <button class="search-submit-btn" type="submit">Tìm</button>
+            </form>
+
+            <!-- User & Action Controls -->
+            <div class="d-flex align-items-center flex-wrap flex-lg-nowrap flex-shrink-0 gap-2 pt-2 pt-lg-0 border-top border-lg-0 mt-2 mt-lg-0">
+                <!-- Nút Giỏ Hàng -->
+                <a class="nav-icon-btn position-relative text-decoration-none" th:href="@{/gio-hang}" title="Giỏ hàng của tôi">
+                    <i class="bi bi-cart3" style="color: var(--primary-color);"></i>
+                    <span th:if="${cartCount != null and cartCount > 0}"
+                          th:text="${cartCount}"
+                          class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          style="font-size: 0.65rem;">0</span>
+                </a>
+
+                <!-- Nút Đăng Tin Sách -->
+                <a class="btn-post-book" th:href="@{/dang-sach}">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    <span>Đăng Tin Sách</span>
+                </a>
+
+                <!-- Color Theme Switcher (Xanh Ngọc / Xanh Lam) -->
+                <div class="dropdown">
+                    <button class="nav-icon-btn" id="colorThemeBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Đổi màu nền (Xanh Ngọc / Xanh Lam)">
+                        <i class="bi bi-palette-fill" style="color: var(--primary-color);"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-animated shadow-lg border-0 mt-2 p-2 rounded-3" style="min-width: 175px;">
+                        <li><h6 class="dropdown-header text-uppercase small fw-bold px-2 py-1">Tông Màu Nền</h6></li>
+                        <li>
+                            <button class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" onclick="setColorTheme('teal')">
+                                <span style="width:14px;height:14px;background:#0d9488;border-radius:50%;display:inline-block;box-shadow:0 0 6px rgba(13,148,136,0.5);"></span>
+                                <span>💎 Xanh Ngọc</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" onclick="setColorTheme('ocean')">
+                                <span style="width:14px;height:14px;background:#0284c7;border-radius:50%;display:inline-block;box-shadow:0 0 6px rgba(2,132,199,0.5);"></span>
+                                <span>🌊 Xanh Lam</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Dark Mode Toggle -->
+                <button class="nav-icon-btn" id="darkModeToggle" title="Chuyển chế độ sáng/tối">
+                    <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+                </button>
+                
+                <!-- Khi đã đăng nhập -->
+                <div class="dropdown" th:if="${session.loggedInUser}">
+                    <a class="nav-user-chip dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="nav-user-avatar" th:text="${session.loggedInUser != null ? #strings.substring(session.loggedInUser.name, 0, 1) : 'U'}">
+                            U
+                        </div>
+                        <span class="nav-user-name" th:text="${session.loggedInUser.name}">Sinh viên</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-animated shadow-lg border-0 mt-2 p-2 rounded-3" style="min-width: 220px;">
+                        <li class="px-2 py-1.5 border-bottom mb-1">
+                            <div class="fw-bold text-dark small" th:text="${session.loggedInUser.name}">Sinh viên</div>
+                            <div class="text-secondary small text-truncate" th:text="${session.loggedInUser.email}"></div>
+                            <div class="mt-1 d-flex align-items-center gap-1">
+                                <span class="badge bg-light text-dark border small" th:if="${session.loggedInUser.studentCode}">
+                                    MSSV: <span th:text="${session.loggedInUser.studentCode}"></span>
+                                </span>
+                                <span th:if="${session.loggedInUser.role == 'admin'}" class="badge bg-danger small">ADMIN</span>
+                            </div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" th:href="@{/don-hang}">
+                                <i class="bi bi-box-seam-fill text-primary"></i>
+                                <span>Đơn hàng của tôi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" th:href="@{/gio-hang}">
+                                <i class="bi bi-cart3 text-success"></i>
+                                <span>Giỏ hàng</span>
+                                <span th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}" class="badge bg-danger rounded-pill ms-auto">0</span>
+                            </a>
+                        </li>
+                        <li th:if="${session.loggedInUser.role == 'admin'}">
+                            <a class="dropdown-item text-primary fw-bold d-flex align-items-center gap-2 py-2 rounded-2" th:href="@{/admin}">
+                                <i class="bi bi-shield-lock-fill"></i>
+                                <span>Trang Quản Trị (Admin)</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item text-danger d-flex align-items-center gap-2 py-2 rounded-2" th:href="@{/dang-xuat}">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Đăng xuất</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Khi chưa đăng nhập -->
+                <div class="d-flex align-items-center gap-2 flex-nowrap flex-shrink-0" th:unless="${session.loggedInUser}">
+                    <a class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold text-nowrap" th:href="@{/dang-nhap}">Đăng nhập</a>
+                    <a class="btn btn-sm btn-primary-custom rounded-pill px-3 fw-bold text-nowrap" th:href="@{/dang-ky}">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>

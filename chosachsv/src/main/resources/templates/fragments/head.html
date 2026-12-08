@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chợ Sách Sinh Viên - Sàn giao dịch mua bán, trao đổi giáo trình nội bộ sinh viên. Tiết kiệm đến 70% chi phí tài liệu học tập.">
+    <meta name="keywords" content="chợ sách, sinh viên, giáo trình, mua bán sách cũ, trao đổi sách">
+    <meta name="author" content="Chợ Sách SV">
+    <!-- Open Graph -->
+    <meta property="og:title" th:content="${pageTitle}">
+    <meta property="og:description" content="Sàn giao dịch mua bán, trao đổi giáo trình nội bộ sinh viên. Tiết kiệm đến 70%.">
+    <meta property="og:type" content="website">
+    <title th:text="${pageTitle}">Chợ Sách Sinh Viên</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" th:href="@{/css/custom.css}">
+    <!-- Theme & Color mode early init to prevent flash -->
+    <script>
+        (function(){
+            var t = localStorage.getItem('theme');
+            if(t) document.documentElement.setAttribute('data-theme', t);
+            var c = localStorage.getItem('theme-color') || 'teal';
+            document.documentElement.setAttribute('data-color', c);
+        })();
+    </script>
+</head>
+<body></body>
+</html>

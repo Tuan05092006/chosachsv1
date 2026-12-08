@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Chi Tiết Đơn Hàng - Chợ Sách Sinh Viên')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div th:replace="~{fragments/footer :: scroll-progress}"></div>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="container my-4 my-md-5 flex-grow-1">
+
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-white px-3 py-2 rounded-pill border shadow-xs d-inline-flex align-items-center mb-0">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none fw-semibold text-primary"><i class="bi bi-house-door-fill me-1"></i>Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/don-hang}" class="text-decoration-none fw-semibold text-secondary">Đơn hàng</a></li>
+            <li class="breadcrumb-item active fw-semibold font-monospace" th:text="'#' + ${order.orderCode}" aria-current="page">#DH</li>
+        </ol>
+    </nav>
+
+    <!-- Thông báo -->
+    <div th:if="${param.created != null}" class="alert alert-success border-0 shadow-sm rounded-4 p-4 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                <i class="bi bi-check-lg fs-4"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold text-success mb-1">Đặt Hàng Thành Công!</h5>
+                <p class="mb-0 text-secondary">
+                    Đơn hàng <strong class="font-monospace" th:text="'#' + ${order.orderCode}"></strong> đã được ghi nhận. Bạn có thể theo dõi trạng thái hoặc liên hệ trực tiếp để hẹn nhận sách.
+                </p>
+            </div>
+        </div>
+        <a th:href="@{/don-hang}" class="btn btn-success fw-bold rounded-pill px-3">
+            <i class="bi bi-box-seam me-1"></i> Đơn hàng của tôi
+        </a>
+    </div>
+    <div th:if="${param.updated}" class="alert alert-info border-0 shadow-sm mb-4">
+        <i class="bi bi-info-circle-fill me-1"></i> Đã cập nhật trạng thái đơn hàng thành công.
+    </div>
+    <div th:if="${param.cancelled}" class="alert alert-warning border-0 shadow-sm mb-4">
+        <i class="bi bi-x-circle-fill me-1"></i> Đơn hàng đã được hủy. Các sách trong đơn đã được mở bán lại.
+    </div>
+    <div th:if="${param.error}" class="alert alert-danger border-0 shadow-sm mb-4">
+        <span th:if="${param.error[0] == 'cannot_cancel'}">Chỉ có thể hủy đơn khi đơn hàng đang ở trạng thái Chờ xác nhận.</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                    <div>
+                        <h4 class="fw-bold mb-1">Đơn hàng <span class="text-primary font-monospace" th:text="'#' + ${order.orderCode}"></span></h4>
+                        <small class="text-muted" th:if="${order.createdAt != null}"
+                               th:text="'Ngày đặt: ' + ${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
+                    </div>
+                    <div>
+                        <span th:if="${order.status == 'PENDING'}" class="badge bg-warning text-dark rounded-pill px-3 py-2 fs-6">Chờ xác nhận</span>
+                        <span th:if="${order.status == 'CONFIRMED'}" class="badge bg-info text-dark rounded-pill px-3 py-2 fs-6">Đã xác nhận</span>
+                        <span th:if="${order.status == 'SHIPPING'}" class="badge bg-primary rounded-pill px-3 py-2 fs-6">Đang giao / Hẹn nhận</span>
+                        <span th:if="${order.status == 'COMPLETED'}" class="badge bg-success rounded-pill px-3 py-2 fs-6">Hoàn thành</span>
+                        <span th:if="${order.status == 'CANCELLED'}" class="badge bg-secondary rounded-pill px-3 py-2 fs-6">Đã hủy</span>
+                    </div>
+                </div>
+
+                <!-- Danh sách sách trong đơn -->
+                <h6 class="fw-bold text-dark mb-3">Danh sách giáo trình</h6>
+                <div class="list-group list-group-flush mb-3">
+                    <div th:each="item : ${order.items}" class="list-group-item px-0 py-3 d-flex align-items-center gap-3">
+                        <img th:if="${item.bookImageUrl != null and !item.bookImageUrl.isEmpty()}"
+                             th:src="${item.bookImageUrl}"
+                             alt="Bìa sách"
+                             class="rounded-2 border object-fit-cover flex-shrink-0"
+                             style="width: 58px; height: 78px;"
+                             onerror="this.src='https://placehold.co/80x110/e2e8f0/475569?text=Sach';">
+                        <div th:unless="${item.bookImageUrl != null and !item.bookImageUrl.isEmpty()}"
+                             class="bg-light rounded-2 border d-flex align-items-center justify-content-center text-muted flex-shrink-0"
+                             style="width: 58px; height: 78px;">
+                            <i class="bi bi-book fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold text-dark" th:text="${item.bookTitle}">Tên sách</div>
+                            <small class="text-muted d-block" th:if="${item.bookAuthor != null and !item.bookAuthor.isEmpty()}"
+                                   th:text="'Tác giả: ' + ${item.bookAuthor}"></small>
+                            <small class="text-secondary">
+                                Số lượng: <strong th:text="${item.quantity}">1</strong>
+                                <span th:if="${item.seller != null}"> • Người bán: <strong th:text="${item.seller.name}">SV</strong>
+                                    <span th:if="${item.seller.phone != null}"> (<a th:href="'tel:' + ${item.seller.phone}" th:text="${item.seller.phone}"></a>)</span>
+                                </span>
+                            </small>
+                        </div>
+                        <div class="fw-bold text-danger text-nowrap"
+                             th:text="${item.subtotal > 0 ? #numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <span class="fw-bold fs-6 text-dark">Tổng thanh toán:</span>
+                    <span class="fw-extrabold text-danger fs-4"
+                          th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'POINT') + ' VNĐ'}">0 VNĐ</span>
+                </div>
+            </div>
+
+            <!-- Thao tác cập nhật đơn hàng -->
+            <div class="card border-0 shadow-sm rounded-4 p-4" th:if="${(isSeller or isAdmin) or (isBuyer and order.status == 'PENDING')}">
+                <h6 class="fw-bold text-dark mb-3">Thao tác đơn hàng</h6>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <!-- Người bán / Admin cập nhật trạng thái -->
+                    <form th:if="${(isSeller or isAdmin) and order.status == 'PENDING'}"
+                          th:action="@{/don-hang/{id}/cap-nhat-trang-thai(id=${order.id})}" method="post">
+                        <input type="hidden" name="status" value="CONFIRMED">
+                        <button type="submit" class="btn btn-info text-dark fw-bold rounded-pill px-3">
+                            <i class="bi bi-check-circle me-1"></i> Xác nhận đơn
+                        </button>
+                    </form>
+
+                    <form th:if="${(isSeller or isAdmin) and (order.status == 'PENDING' or order.status == 'CONFIRMED')}"
+                          th:action="@{/don-hang/{id}/cap-nhat-trang-thai(id=${order.id})}" method="post">
+                        <input type="hidden" name="status" value="SHIPPING">
+                        <button type="submit" class="btn btn-primary fw-bold rounded-pill px-3">
+                            <i class="bi bi-truck me-1"></i> Đang giao / Hẹn nhận
+                        </button>
+                    </form>
+
+                    <form th:if="${(isSeller or isAdmin) and order.status != 'COMPLETED' and order.status != 'CANCELLED'}"
+                          th:action="@{/don-hang/{id}/cap-nhat-trang-thai(id=${order.id})}" method="post">
+                        <input type="hidden" name="status" value="COMPLETED">
+                        <button type="submit" class="btn btn-success fw-bold rounded-pill px-3">
+                            <i class="bi bi-bag-check-fill me-1"></i> Đã giao &amp; Hoàn thành
+                        </button>
+                    </form>
+
+                    <!-- Hủy đơn -->
+                    <form th:if="${(isBuyer and order.status == 'PENDING') or (isAdmin and order.status != 'CANCELLED')}"
+                          th:action="@{/don-hang/{id}/huy(id=${order.id})}" method="post">
+                        <button type="submit" class="btn btn-outline-danger fw-semibold rounded-pill px-3"
+                                onclick="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');">
+                            <i class="bi bi-x-circle me-1"></i> Hủy đơn hàng
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông tin giao nhận & QR chuyển khoản -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                    <i class="bi bi-truck text-primary me-1"></i> Thông Tin Giao Nhận
+                </h6>
+                <div class="small d-flex flex-column gap-2">
+                    <div><span class="text-muted">Người nhận:</span> <strong th:text="${order.receiverName}"></strong></div>
+                    <div><span class="text-muted">Số điện thoại:</span> <strong th:text="${order.receiverPhone}"></strong></div>
+                    <div th:if="${order.receiverEmail != null and !order.receiverEmail.isEmpty()}">
+                        <span class="text-muted">Email:</span> <strong th:text="${order.receiverEmail}"></strong>
+                    </div>
+                    <div>
+                        <span class="text-muted">Hình thức:</span>
+                        <strong th:text="${order.deliveryMethod == 'SHIP' ? 'Giao tận nơi / KTX' : 'Gặp trực tiếp tại trường'}"></strong>
+                    </div>
+                    <div><span class="text-muted">Địa điểm:</span> <strong th:text="${order.deliveryLocation}"></strong></div>
+                    <div>
+                        <span class="text-muted">Thanh toán:</span>
+                        <strong th:text="${order.paymentMethod == 'BANK_TRANSFER' ? 'Chuyển khoản TPBank QR' : 'COD khi nhận sách'}"></strong>
+                    </div>
+                    <div th:if="${order.note != null and !order.note.isEmpty()}">
+                        <span class="text-muted">Ghi chú:</span> <span th:text="${order.note}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR chuyển khoản nếu chọn BANK_TRANSFER và tổng tiền > 0 -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center"
+                 th:if="${order.paymentMethod == 'BANK_TRANSFER' and order.totalAmount > 0 and order.status != 'CANCELLED'}">
+                <h6 class="fw-bold text-dark mb-2">Mã QR Thanh Toán TPBank</h6>
+                <p class="text-muted small mb-3">Quét mã để thanh toán đơn hàng <strong class="font-monospace" th:text="${order.orderCode}"></strong></p>
+                <div class="d-inline-block p-2 bg-white border rounded-3 shadow-xs mb-3">
+                    <img th:src="@{/images/tpbank-qr.jpg}" alt="QR TPBank" class="img-fluid rounded-2" style="max-width: 210px;">
+                </div>
+                <div class="small text-start bg-light p-3 rounded-3 border">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">STK TPBank:</span>
+                        <strong class="font-monospace text-primary">5694 5888 888</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Chủ TK:</span>
+                        <strong>MAI VAN TUAN</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted">Số tiền:</span>
+                        <strong class="text-danger" th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'POINT') + ' đ'}"></strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Nội dung CK:</span>
+                        <strong class="font-monospace" th:text="${order.orderCode}">DH</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/footer :: back-to-top}"></div>
+<div th:replace="~{fragments/footer :: toast-container}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

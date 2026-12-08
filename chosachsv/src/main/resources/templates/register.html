@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Đăng ký tài khoản - Chợ Sách Sinh Viên')}"></head>
+<body>
+
+<div class="auth-page">
+    <!-- Left: Illustration Panel -->
+    <div class="auth-illustration col-lg-5 d-none d-lg-flex">
+        <div class="auth-illustration-content">
+            <i class="bi bi-person-plus-fill text-success mb-4" style="font-size: 4rem; filter: drop-shadow(0 0 20px rgba(16,185,129,0.4));"></i>
+            <h2 class="fw-bold mb-3">Tham Gia Ngay!</h2>
+            <p class="text-light opacity-75 mb-4" style="font-size: 1.05rem;">
+                Tạo tài khoản sinh viên miễn phí để bắt đầu mua bán, trao đổi giáo trình với bạn bè cùng trường.
+            </p>
+            <div class="d-flex flex-column gap-3 text-start mt-4" style="max-width: 300px; margin: 0 auto;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="width:42px;height:42px;min-width:42px;">
+                        <i class="bi bi-1-circle-fill text-primary"></i>
+                    </div>
+                    <span class="text-light small">Đăng ký tài khoản bằng email & MSSV</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="width:42px;height:42px;min-width:42px;">
+                        <i class="bi bi-2-circle-fill text-success"></i>
+                    </div>
+                    <span class="text-light small">Đăng tin sách cần thanh lý hoặc tặng</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-warning bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center" style="width:42px;height:42px;min-width:42px;">
+                        <i class="bi bi-3-circle-fill text-warning"></i>
+                    </div>
+                    <span class="text-light small">Kết nối, trao đổi & giao nhận tại trường</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Register Form -->
+    <div class="auth-form-side col-lg-7">
+        <div style="width: 100%; max-width: 520px;">
+            
+            <!-- Logo Brand (mobile) -->
+            <div class="text-center mb-4 d-lg-none">
+                <a th:href="@{/}" class="text-decoration-none d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-book-half text-primary fs-1"></i>
+                    <span class="fs-2 fw-bold text-dark">Chợ Sách SV</span>
+                </a>
+                <p class="text-muted small mt-1">Đăng ký tài khoản sinh viên để bắt đầu trao đổi sách</p>
+            </div>
+
+            <!-- Form Card -->
+            <div class="form-card" data-reveal>
+                
+                <h4 class="fw-bold text-dark mb-4 text-center">Đăng Ký Thành Viên</h4>
+
+                <!-- Thông báo thành công -->
+                <div th:if="${param.success}" class="alert alert-success d-flex justify-content-between align-items-center border-0 shadow-sm">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <span>Đăng ký thành công!</span>
+                    </div>
+                    <a th:href="@{/dang-nhap}" class="btn btn-sm btn-success fw-bold">Đăng nhập &rarr;</a>
+                </div>
+
+                <!-- Thông báo lỗi khi bị trùng mã SV hoặc Email -->
+                <div th:if="${error}" class="alert alert-danger d-flex align-items-center gap-2 border-0 shadow-sm">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <span th:text="${error}"></span>
+                </div>
+
+                <!-- Form đăng ký liên kết với Entity User -->
+                <form th:action="@{/dang-ky}" th:object="${user}" method="post" data-loading>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Họ và tên sinh viên (*)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control border-start-0" th:field="*{name}" required placeholder="Ví dụ: Nguyễn Văn A">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mã số sinh viên (*)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-card-heading"></i></span>
+                                <input type="text" class="form-control border-start-0" th:field="*{studentCode}" placeholder="Ví dụ: 747843">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-telephone"></i></span>
+                                <input type="text" class="form-control border-start-0" th:field="*{phone}" placeholder="09xxxxxxxx">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ Email (*)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0" th:field="*{email}" required placeholder="name@sinhvien.edu.vn">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Mật khẩu (*)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control border-start-0" th:field="*{password}" required placeholder="Tối thiểu 6 ký tự" id="passwordInput">
+                        </div>
+                        <!-- Password Strength Meter -->
+                        <div class="password-strength-bar mt-2">
+                            <div class="progress-bar" id="passwordStrength" style="width: 0%;"></div>
+                        </div>
+                        <small class="text-muted d-flex justify-content-between mt-1">
+                            <span>Độ mạnh mật khẩu:</span>
+                            <span id="passwordStrengthText" class="fw-semibold">—</span>
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fs-6 shadow-sm mb-3">
+                        <i class="bi bi-person-plus-fill me-1"></i> Hoàn Tất Đăng Ký
+                    </button>
+                </form>
+
+                <div class="text-center pt-3 border-top">
+                    <span class="text-muted small">Bạn đã có tài khoản rồi?</span>
+                    <a th:href="@{/dang-nhap}" class="text-primary fw-bold text-decoration-none ms-1">Đăng nhập ngay</a>
+                </div>
+
+                <div class="text-center mt-3">
+                    <a th:href="@{/}" class="text-secondary small text-decoration-none">
+                        <i class="bi bi-arrow-left"></i> Quay lại trang chủ
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

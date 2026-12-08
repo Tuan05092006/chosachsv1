@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Quyền truy cập bị từ chối - Chợ Sách Sinh Viên')}"></head>
+<body class="d-flex align-items-center justify-content-center min-vh-100 py-5">
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 text-center bg-white">
+                
+                <div class="mb-4">
+                    <div class="bg-danger-subtle text-danger rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                        <i class="bi bi-shield-x" style="font-size: 2.8rem;"></i>
+                    </div>
+                </div>
+
+                <h3 class="fw-bold text-dark mb-2">Quyền Truy Cập Bị Từ Chối</h3>
+                <p class="text-secondary mb-4">
+                    Tài khoản của bạn (<strong th:text="${currentUser != null ? currentUser.name : 'Sinh viên'}"></strong>) 
+                    hiện đang có quyền <span class="badge bg-secondary" th:text="${currentUser != null ? currentUser.role : 'student'}">student</span>.
+                    Khu vực này chỉ dành riêng cho <strong>Quản trị viên (Admin)</strong>.
+                </p>
+
+                <!-- Demo helper -->
+                <div class="p-3 bg-light rounded-3 border mb-4 text-start small">
+                    <div class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill text-primary"></i> Dành cho người phát triển / Kiểm thử:
+                    </div>
+                    <p class="mb-2 text-muted">
+                        Bạn có thể đăng nhập bằng tài khoản Quản trị viên chính thức:
+                        <br>Email: <code>admin@chosachsv.edu.vn</code> | Mật khẩu: <code>admin123</code>
+                    </p>
+                    <a th:href="@{/admin/dev-login}" class="btn btn-sm btn-outline-primary fw-semibold">
+                        <i class="bi bi-lightning-charge-fill"></i> Đăng nhập nhanh Admin (1-Click)
+                    </a>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a th:href="@{/}" class="btn btn-outline-secondary px-4 py-2">
+                        <i class="bi bi-arrow-left me-1"></i> Về Trang Chủ
+                    </a>
+                    <a th:href="@{/dang-xuat}" class="btn btn-danger px-4 py-2">
+                        <i class="bi bi-box-arrow-right me-1"></i> Đăng Xuất
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

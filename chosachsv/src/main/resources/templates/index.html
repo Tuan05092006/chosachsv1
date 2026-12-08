@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Chợ Sách Sinh Viên - Mua bán, trao đổi giáo trình nội bộ')}"></head>
+<body>
+
+<!-- Scroll Progress -->
+<div th:replace="~{fragments/footer :: scroll-progress}"></div>
+
+<!-- Navbar -->
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<!-- Main Container -->
+<main class="container my-4 flex-grow-1">
+
+    <!-- Thông báo Giỏ hàng -->
+    <div th:if="${param.cartAdded != null}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-cart-check-fill fs-5"></i>
+            <span><strong>Thành công!</strong> Đã thêm cuốn sách vào giỏ hàng của bạn.</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a th:href="@{/gio-hang}" class="btn btn-sm btn-success fw-bold rounded-pill px-3">Xem giỏ hàng &rarr;</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+    <div th:if="${param.cartError != null}" class="alert alert-warning alert-dismissible fade show border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-circle-fill fs-5"></i>
+        <div>
+            <span th:if="${param.cartError[0] == 'self_book'}">Bạn không thể thêm sách do chính mình đăng bán vào giỏ hàng.</span>
+            <span th:if="${param.cartError[0] == 'unavailable'}">Cuốn sách này hiện đã được bán hoặc chưa được duyệt hiển thị.</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Hero Banner Next-Gen UPGRADED -->
+    <div class="hero-banner-next hero-v2 mb-5">
+        <!-- Floating decorative elements -->
+        <div class="hero-float-el" style="top:12%;left:3%;animation-delay:0s;">📚</div>
+        <div class="hero-float-el" style="top:60%;left:6%;animation-delay:1.5s;">🎓</div>
+        <div class="hero-float-el" style="top:20%;right:4%;animation-delay:0.8s;">✏️</div>
+        <div class="hero-float-el" style="bottom:15%;right:8%;animation-delay:2.2s;">📖</div>
+        <div class="hero-float-el" style="top:75%;left:35%;animation-delay:3s;">💡</div>
+        <!-- Animated grid lines overlay -->
+        <div class="hero-grid-lines"></div>
+
+        <div class="row align-items-center g-4 position-relative" style="z-index:2">
+            <div class="col-lg-7 text-center text-lg-start">
+                <!-- Live badge -->
+                <div class="d-inline-flex align-items-center gap-2 mb-4">
+                    <span class="hero-live-badge">
+                        <span class="live-dot"></span>
+                        <span>LIVE</span>
+                    </span>
+                    <span class="hero-pill shadow-sm">Sàn sách sinh viên nội bộ · 100% xác thực</span>
+                </div>
+
+                <h1 class="display-4 fw-black mb-3 hero-title" style="letter-spacing:-0.04em;line-height:1.15;">
+                    Tiết kiệm chi phí,<br>
+                    <span class="hero-gradient-text">Trao gửi tri thức</span>
+                </h1>
+
+                <!-- Typewriter subtitle -->
+                <p class="hero-typewriter-wrap lead text-light mb-4" style="font-size:1.05rem;opacity:.85;max-width:560px;">
+                    Mua bán · Trao đổi · <span id="hero-typewriter" class="hero-typewriter-cursor">Tặng miễn phí</span>
+                </p>
+
+                <!-- Progress bar "Đã tiết kiệm" -->
+                <div class="hero-progress-bar-wrap mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <small class="text-light opacity-75"><i class="bi bi-graph-up-arrow me-1"></i>Sinh viên tiết kiệm được trung bình</small>
+                        <small class="text-success fw-bold">70%</small>
+                    </div>
+                    <div class="hero-progress-track">
+                        <div class="hero-progress-fill" style="width:0%" data-target="70"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                    <a th:href="@{/dang-sach}" class="btn btn-success-custom btn-lg d-flex align-items-center gap-2 btn-pulse">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>Đăng sách thanh lý</span>
+                    </a>
+                    <a href="#book-list" class="btn btn-hero-glass btn-lg d-flex align-items-center gap-2">
+                        <i class="bi bi-grid-3x3-gap-fill"></i>
+                        <span>Xem sách đang bán</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hero Stats — animated counters -->
+            <div class="col-lg-5">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="hero-stat-card-v2 text-center">
+                            <div class="stat-icon-v2"><i class="bi bi-journal-check"></i></div>
+                            <div class="stat-number-v2" data-count="true" th:attr="data-target=${books != null ? books.size() : 60}">0</div>
+                            <small class="text-light opacity-75 fw-semibold">Giáo trình sẵn có</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="hero-stat-card-v2 text-center" style="animation-delay:.15s">
+                            <div class="stat-icon-v2" style="background:rgba(52,211,153,.15);color:#34d399"><i class="bi bi-mortarboard-fill"></i></div>
+                            <div class="stat-number-v2" data-count="true" th:attr="data-target=${categories != null ? categories.size() : 5}">0</div>
+                            <small class="text-light opacity-75 fw-semibold">Khoa / Ngành</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="hero-stat-card-v2 text-center" style="animation-delay:.3s">
+                            <div class="stat-icon-v2" style="background:rgba(251,191,36,.15);color:#fbbf24"><i class="bi bi-shield-fill-check"></i></div>
+                            <div class="stat-number-v2">100<small style="font-size:.55em">%</small></div>
+                            <small class="text-light opacity-75 fw-semibold">Sinh viên nội bộ</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="hero-stat-card-v2 text-center" style="animation-delay:.45s">
+                            <div class="stat-icon-v2" style="background:rgba(99,102,241,.15);color:#818cf8"><i class="bi bi-gift-fill"></i></div>
+                            <div class="stat-number-v2">0đ</div>
+                            <small class="text-light opacity-75 fw-semibold">Sách tặng miễn phí</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust Feature Strip UPGRADED -->
+    <div class="row g-3 mb-5" id="feature-strip">
+        <div class="col-md-4" data-reveal>
+            <div class="feature-card-v2">
+                <div class="feature-card-icon" style="background:linear-gradient(135deg,#0d9488,#0284c7);">
+                    <i class="bi bi-piggy-bank-fill"></i>
+                </div>
+                <div class="feature-card-body">
+                    <h6 class="fw-bold mb-1">Tiết Kiệm Đến 70%</h6>
+                    <p class="text-muted small mb-0">Sách cũ còn tốt với mức giá chỉ bằng 30–50% giá bìa sách mới ngoài hiệu.</p>
+                </div>
+                <div class="feature-card-number">01</div>
+            </div>
+        </div>
+        <div class="col-md-4" data-reveal>
+            <div class="feature-card-v2">
+                <div class="feature-card-icon" style="background:linear-gradient(135deg,#10b981,#06b6d4);">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <div class="feature-card-body">
+                    <h6 class="fw-bold mb-1">Giao Nhận Nhanh Chóng</h6>
+                    <p class="text-muted small mb-0">Hẹn gặp tại sảnh giảng đường, thư viện hoặc KTX nhận sách ngay trong ngày.</p>
+                </div>
+                <div class="feature-card-number">02</div>
+            </div>
+        </div>
+        <div class="col-md-4" data-reveal>
+            <div class="feature-card-v2">
+                <div class="feature-card-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444);">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <div class="feature-card-body">
+                    <h6 class="fw-bold mb-1">Sinh Viên Xác Thực 100%</h6>
+                    <p class="text-muted small mb-0">Minh bạch MSSV & SĐT, trao đổi trực tiếp an toàn, uy tín tuyệt đối.</p>
+                </div>
+                <div class="feature-card-number">03</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Filter Pills & Quick Tags -->
+    <div class="mb-4" data-reveal>
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-tags-fill text-primary"></i> Danh mục môn học / Ngành
+            </h5>
+            <small class="text-muted">Chọn ngành để lọc nhanh sách giáo trình</small>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="category-scroll-wrapper position-relative mb-3">
+            <div class="category-scroll-container d-flex gap-2">
+                <a th:href="@{/}" class="category-pill" th:classappend="${selectedCategoryId == null} ? 'active' : ''">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>Tất cả sách</span>
+                </a>
+                <a th:each="cat : ${categories}" 
+                   th:href="@{/(categoryId=${cat.id})}" 
+                   class="category-pill"
+                   th:classappend="${selectedCategoryId == cat.id} ? 'active' : ''">
+                    <i class="bi bi-bookmark-fill opacity-75"></i>
+                    <span th:text="${cat.name}"></span>
+                </a>
+            </div>
+            <!-- Optional fade overlay to indicate more content -->
+            <div class="scroll-fade-right"></div>
+        </div>
+
+        <!-- Quick Search Tags -->
+        <div class="d-flex align-items-center gap-2 flex-wrap pt-2">
+            <small class="text-muted fw-semibold"><i class="bi bi-fire text-danger"></i> Tìm nhanh:</small>
+            <a th:href="@{/(keyword='Java')}" class="quick-tag">#Java</a>
+            <a th:href="@{/(keyword='C++')}" class="quick-tag">#C/C++</a>
+            <a th:href="@{/(keyword='Triết học')}" class="quick-tag">#Triết học Mác</a>
+            <a th:href="@{/(keyword='IELTS')}" class="quick-tag">#IELTS</a>
+            <a th:href="@{/(keyword='TOEIC')}" class="quick-tag">#TOEIC</a>
+            <a th:href="@{/(keyword='Kinh tế')}" class="quick-tag">#Kinh tế</a>
+            <a th:href="@{/(keyword='Toán')}" class="quick-tag">#Toán Giải tích</a>
+        </div>
+    </div>
+
+    <!-- Book Grid List -->
+    <div id="book-list" class="mt-4 pt-2">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-book-half text-primary"></i> Sách Đang Rao Bán & Trao Đổi
+                </h4>
+                <small class="text-muted">Hiển thị <strong class="text-dark" th:text="${books != null ? books.size() : 0}">0</strong> cuốn sách có sẵn</small>
+            </div>
+            
+            <a th:href="@{/dang-sach}" class="btn btn-outline-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-circle"></i> Đăng thêm sách
+            </a>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(books)}" class="modern-card text-center p-5 my-4" data-reveal>
+            <i class="bi bi-journal-x text-muted" style="font-size: 3.5rem;"></i>
+            <h5 class="mt-3 fw-bold">Chưa có cuốn sách nào trong mục này</h5>
+            <p class="text-muted">Hãy là người đầu tiên đăng cuốn sách này lên chợ nhé!</p>
+            <a th:href="@{/dang-sach}" class="btn btn-primary-custom mt-2">
+                <i class="bi bi-plus-circle me-1"></i> Đăng sách ngay
+            </a>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" th:unless="${#lists.isEmpty(books)}">
+            <div class="col" th:each="b : ${books}" data-reveal>
+                <div class="card h-100 book-card-next" th:classappend="${b.isFeatured ? 'vip-book-card' : ''}">
+                    
+                    <!-- Cover Image with link -->
+                    <a th:href="@{/sach/{id}(id=${b.id})}" class="book-cover-wrapper text-decoration-none">
+                        <img th:if="${b.imageUrl != null && !b.imageUrl.isEmpty()}" 
+                             th:src="${b.imageUrl}" 
+                             class="book-cover-img" 
+                             alt="Ảnh bìa sách"
+                             loading="lazy"
+                             onerror="this.src='https://placehold.co/400x550/e2e8f0/475569?text=Giao+Trinh';">
+                        
+                        <div th:unless="${b.imageUrl != null && !b.imageUrl.isEmpty()}" 
+                             class="d-flex flex-column align-items-center justify-content-center text-muted">
+                            <i class="bi bi-book fs-1"></i>
+                            <small class="mt-1">Không có ảnh</small>
+                        </div>
+
+                        <!-- VIP Ribbon Badge -->
+                        <span th:if="${b.isFeatured}" class="book-vip-badge">
+                            <i class="bi bi-star-fill text-warning me-1"></i> VIP NỔI BẬT
+                        </span>
+
+                        <!-- Condition Badge -->
+                        <span th:if="${b.conditionBook == 'new'}" class="book-condition-badge bg-success text-white">
+                            <i class="bi bi-sparkles me-1"></i> Mới 100%
+                        </span>
+                        <span th:if="${b.conditionBook == 'used_good'}" class="book-condition-badge bg-primary text-white">
+                            <i class="bi bi-hand-thumbs-up me-1"></i> Cũ - Tốt
+                        </span>
+                        <span th:if="${b.conditionBook == 'used_bad'}" class="book-condition-badge bg-warning text-dark">
+                            <i class="bi bi-pencil-square me-1"></i> Cũ - Nhàu
+                        </span>
+                    </a>
+
+                    <!-- Card Body -->
+                    <div class="card-body d-flex flex-column p-3">
+                        <span class="badge bg-primary-subtle text-primary fw-semibold small align-self-start mb-2 px-2 py-1 rounded-pill" 
+                              th:text="${b.category != null ? b.category.name : 'Giáo trình'}">
+                        </span>
+
+                        <h6 class="card-title fw-bold mb-1" style="line-height: 1.35; height: 2.7em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                            <a th:href="@{/sach/{id}(id=${b.id})}" class="text-dark text-decoration-none hover-primary" th:text="${b.title}">Tên sách</a>
+                        </h6>
+                        
+                        <small class="text-muted mb-2 text-truncate" th:if="${b.author != null && !b.author.isEmpty()}">
+                            <i class="bi bi-pen-fill text-secondary"></i> <span th:text="${b.author}">Tác giả</span>
+                        </small>
+
+                        <div class="mt-auto pt-3 border-top">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="text-muted d-block" style="font-size: 0.72rem; text-transform: uppercase; font-weight: 600;">Giá thanh lý:</span>
+                                    <span th:if="${b.price != null && b.price > 0}" 
+                                          class="book-price-tag" 
+                                          th:text="${#numbers.formatDecimal(b.price, 0, 'POINT', 0, 'POINT') + ' đ'}">
+                                    </span>
+                                    <span th:if="${b.price == null || b.price == 0}" class="badge bg-success text-white fs-6 fw-bold px-2 py-1 rounded-pill shadow-sm">
+                                        🎁 0đ - Miễn phí
+                                    </span>
+                                </div>
+                                
+                                <div class="text-end">
+                                    <span class="text-muted d-block" style="font-size: 0.72rem; text-transform: uppercase; font-weight: 600;">Người bán:</span>
+                                    <div class="d-flex align-items-center justify-content-end gap-1">
+                                        <div class="seller-avatar-chip" th:text="${b.user != null && b.user.name != null && !b.user.name.isEmpty() ? b.user.name.substring(0, 1) : 'S'}">S</div>
+                                        <span class="fw-semibold small text-dark text-truncate" style="max-width: 90px;" th:text="${b.user != null ? b.user.name : 'Ẩn danh'}"></span>
+                                        <i class="bi bi-patch-check-fill text-primary small" title="Sinh viên đã xác thực"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <a th:href="@{/sach/{id}(id=${b.id})}" class="btn btn-outline-primary btn-sm flex-grow-1 fw-semibold d-flex align-items-center justify-content-center gap-1 rounded-3 py-2">
+                                    <span>Chi tiết</span>
+                                    <i class="bi bi-arrow-right-short fs-5"></i>
+                                </a>
+                                <form th:action="@{/gio-hang/them}" method="post" class="m-0">
+                                    <input type="hidden" name="bookId" th:value="${b.id}">
+                                    <button type="submit" class="btn btn-primary-custom btn-sm px-3 py-2 rounded-3 h-100" title="Thêm vào giỏ hàng">
+                                        <i class="bi bi-cart-plus-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact-section" class="mt-5 pt-4" data-reveal>
+        <div class="card modern-card border-0 p-4 p-md-5 bg-white shadow-sm overflow-hidden position-relative">
+            <div class="row align-items-center g-4">
+                
+                <div class="col-lg-5">
+                    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-3">
+                        <i class="bi bi-chat-heart-fill me-1"></i> Trung tâm hỗ trợ sinh viên
+                    </span>
+                    <h3 class="fw-bold mb-3">Liên Hệ & Đóng Góp Ý Kiến</h3>
+                    <p class="text-muted mb-4">
+                        Bạn gặp khó khăn khi tìm giáo trình, cần hỗ trợ đăng bài hoặc muốn đóng góp ý tưởng phát triển sàn sách sinh viên? Đội ngũ hỗ trợ luôn sẵn sàng đồng hành cùng bạn!
+                    </p>
+
+                    <!-- Contact Details -->
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="contact-icon-box bg-primary-subtle text-primary">
+                                <i class="bi bi-telephone-fill"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Hotline / Zalo hỗ trợ:</small>
+                                <div class="d-flex align-items-center">
+                                    <a href="tel:0868286654" class="fw-bold text-dark text-decoration-none fs-5">0868.286.654</a>
+                                    <a href="https://zalo.me/0868286654" target="_blank" rel="noopener noreferrer" class="badge bg-primary text-white text-decoration-none ms-2 px-2 py-1">
+                                        <i class="bi bi-chat-dots-fill me-1"></i>Chat Zalo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="contact-icon-box bg-success-subtle text-success">
+                                <i class="bi bi-envelope-fill"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Email tiếp nhận thông tin:</small>
+                                <a href="mailto:maivantuan658@gmail.com" class="fw-bold text-dark text-decoration-none">maivantuan658@gmail.com</a>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="contact-icon-box bg-warning-subtle text-warning">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Điểm hẹn trao đổi sách trực tiếp:</small>
+                                <span class="fw-bold text-dark">Sảnh Nhà H - Bàn trực CLB Sách Sinh Viên</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Message Form -->
+                <div class="col-lg-7">
+                    <div class="bg-light p-4 rounded-4 border">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-send-fill text-primary"></i> Gửi tin nhắn cho Ban Quản Trị
+                        </h5>
+
+                        <!-- Thông báo khi gửi thành công -->
+                        <div th:if="${param.contactSuccess}" class="alert alert-success d-flex align-items-center gap-2 border-0 shadow-sm mb-3">
+                            <i class="bi bi-check-circle-fill fs-5"></i>
+                            <div><strong>Đã gửi thành công!</strong> Tin nhắn của bạn đã được chuyển tới Ban Quản Trị qua Email (maivantuan658@gmail.com) và lưu vào hệ thống. Chúng tôi sẽ phản hồi sớm nhất!</div>
+                        </div>
+
+                        <form th:action="@{/lien-he}" method="post" data-loading>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small">Họ và tên của bạn (*)</label>
+                                    <input type="text" name="name" class="form-control" placeholder="Nguyễn Văn A" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small">Email / Số điện thoại (*)</label>
+                                    <input type="text" name="contactInfo" class="form-control" placeholder="email@sinhvien.edu.vn hoặc 09xxxx" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small">Chủ đề cần hỗ trợ</label>
+                                    <select name="subject" class="form-select">
+                                        <option value="Hỗ trợ tìm mua / trao đổi giáo trình">Hỗ trợ tìm mua / trao đổi giáo trình</option>
+                                        <option value="Hỗ trợ đăng tin sách thanh lý">Hỗ trợ đăng tin sách thanh lý</option>
+                                        <option value="Báo cáo bài đăng không đúng sự thật">Báo cáo bài đăng không đúng sự thật</option>
+                                        <option value="Góp ý cải thiện giao diện website">Góp ý cải thiện giao diện website</option>
+                                        <option value="Khác">Khác / Hỗ trợ kỹ thuật</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small">Nội dung tin nhắn (*)</label>
+                                    <textarea name="content" class="form-control" rows="3" placeholder="Nhập câu hỏi hoặc phản hồi của bạn..." required></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-semibold">
+                                        <i class="bi bi-envelope-check me-1"></i> Gửi Tin Nhắn Hỗ Trợ
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- Back to Top -->
+<div th:replace="~{fragments/footer :: back-to-top}"></div>
+
+<!-- Toast Container -->
+<div th:replace="~{fragments/footer :: toast-container}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

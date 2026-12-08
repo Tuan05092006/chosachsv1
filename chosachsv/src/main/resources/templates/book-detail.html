@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${book.title + ' - Chi tiết sách - Chợ Sách Sinh Viên'})}"></head>
+<body>
+
+<!-- Scroll Progress -->
+<div th:replace="~{fragments/footer :: scroll-progress}"></div>
+
+<!-- Navbar -->
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<!-- Main Detail Content -->
+<main class="container my-4 my-md-5">
+
+    <!-- Breadcrumb Modern -->
+    <nav aria-label="breadcrumb" class="mb-4" data-reveal>
+        <ol class="breadcrumb bg-white px-3 py-2 rounded-pill border shadow-xs d-inline-flex align-items-center">
+            <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none fw-semibold text-primary"><i class="bi bi-house-door-fill me-1"></i>Trang chủ</a></li>
+            <li class="breadcrumb-item" th:if="${book.category != null}">
+                <a th:href="@{/(categoryId=${book.category.id})}" class="text-decoration-none fw-semibold text-secondary" th:text="${book.category.name}">Danh mục</a>
+            </li>
+            <li class="breadcrumb-item active text-truncate fw-semibold" style="max-width: 280px;" th:text="${book.title}" aria-current="page">Tên sách</li>
+        </ol>
+    </nav>
+
+    <!-- Pending Approval Notification Alert -->
+    <div th:if="${book.status == 'pending_approval'}" class="alert alert-warning border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between p-3.5 mb-4 rounded-4 gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-warning text-dark rounded-circle p-2.5 d-flex align-items-center justify-content-center" style="width:42px;height:42px;">
+                <i class="bi bi-hourglass-split fs-5"></i>
+            </div>
+            <div>
+                <strong class="text-dark d-block">Tin sách đang chờ đối soát phí hoa hồng (8%)</strong>
+                <small class="text-secondary">Sách sẽ được hiển thị công khai trên chợ sách sau khi Quản trị viên kiểm tra STK TPBank và duyệt tin.</small>
+            </div>
+        </div>
+        <a th:href="@{/dang-sach/thanh-toan-hoa-hong/{id}(id=${book.id})}" class="btn btn-warning text-dark fw-bold px-3 py-1.5 rounded-pill shadow-2xs">
+            <i class="bi bi-qr-code me-1"></i> Quét mã nộp hoa hồng
+        </a>
+    </div>
+
+    <!-- Success Notification Alert -->
+    <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <div>
+            <span th:if="${param.success[0] == 'bump_success'}">🚀 <strong>Chúc mừng!</strong> Cuốn sách của bạn đã được đẩy lên vị trí đầu trang chủ và danh mục ngành thành công!</span>
+            <span th:if="${param.success[0] == 'vip_success'}">👑 <strong>Tuyệt vời!</strong> Cuốn sách đã được nâng cấp thành công gói <strong>Sách VIP Nổi Bật</strong> với huy hiệu và ghim top!</span>
+            <span th:if="${param.success[0] == 'free_posted'}">🎁 <strong>Đăng sách thành công!</strong> Vì đây là sách tặng 0đ nên hệ thống đã kích hoạt hiển thị ngay trên Chợ Sách!</span>
+            <span th:if="${param.success[0] == 'payment_submitted'}">⏳ <strong>Đã gửi yêu cầu Đẩy Top!</strong> Bạn đã gửi xác nhận chuyển khoản TPBank (2.000đ). Quản trị viên sẽ kiểm tra tài khoản và duyệt sách lên Top 1 trong giây lát!</span>
+            <span th:if="${param.success[0] == 'vip_submitted'}">⏳ <strong>Đã gửi yêu cầu Gói VIP!</strong> Bạn đã gửi xác nhận chuyển khoản TPBank. Quản trị viên sẽ kiểm tra và kích hoạt huy hiệu VIP cho cuốn sách trong giây lát!</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Cart Alerts -->
+    <div th:if="${param.cartAdded}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4" role="alert">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-cart-check-fill fs-5"></i>
+            <span>Đã thêm cuốn sách này vào <strong>Giỏ hàng</strong> của bạn!</span>
+        </div>
+        <a th:href="@{/gio-hang}" class="btn btn-sm btn-success fw-bold rounded-pill px-3">Xem giỏ hàng &rarr;</a>
+    </div>
+    <div th:if="${param.cartError}" class="alert alert-warning alert-dismissible fade show border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+        <i class="bi bi-exclamation-circle-fill fs-5"></i>
+        <div>
+            <span th:if="${param.cartError[0] == 'self_book'}">Bạn không thể thêm hoặc đặt mua sách do chính bạn đăng bán.</span>
+            <span th:if="${param.cartError[0] == 'unavailable'}">Cuốn sách này hiện đã được bán hoặc chưa được duyệt hiển thị.</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Main Book Detail Card -->
+    <div class="card detail-card-next border-0 p-4 p-md-5 mb-5 shadow-sm" data-reveal>
+        <div class="row g-4 g-lg-5">
+            
+            <!-- Left: Book Image Column -->
+            <div class="col-12 col-md-5 col-lg-4 text-center">
+                <div class="position-relative detail-img-container bg-white" style="min-height: 400px; max-height: 500px; display: flex; align-items: center; justify-content: center;">
+                    <img th:if="${book.imageUrl != null && !book.imageUrl.isEmpty()}" 
+                         th:src="${book.imageUrl}" 
+                         alt="Ảnh sách" 
+                         class="img-fluid w-100 h-100 object-fit-cover"
+                         loading="lazy"
+                         onerror="this.src='https://placehold.co/400x550/e2e8f0/475569?text=Giao+Trinh';">
+                    
+                    <div th:unless="${book.imageUrl != null && !book.imageUrl.isEmpty()}" class="p-5 text-muted">
+                        <i class="bi bi-journal-album text-primary opacity-50" style="font-size: 5rem;"></i>
+                        <p class="mt-2 small text-muted">Người bán chưa đính kèm ảnh bìa</p>
+                    </div>
+
+                    <!-- Tình trạng badge -->
+                    <div class="position-absolute top-0 start-0 m-3">
+                        <span th:if="${book.conditionBook == 'new'}" class="badge bg-success shadow px-3 py-2 rounded-pill fw-bold">
+                            <i class="bi bi-patch-check-fill me-1"></i> Mới 100%
+                        </span>
+                        <span th:if="${book.conditionBook == 'used_good'}" class="badge bg-primary shadow px-3 py-2 rounded-pill fw-bold">
+                            <i class="bi bi-hand-thumbs-up-fill me-1"></i> Cũ - Còn tốt
+                        </span>
+                        <span th:if="${book.conditionBook == 'used_bad'}" class="badge bg-warning text-dark shadow px-3 py-2 rounded-pill fw-bold">
+                            <i class="bi bi-exclamation-circle-fill me-1"></i> Cũ - Nhàu / Đã vẽ
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Share Buttons -->
+                <div class="d-flex justify-content-center gap-2 mt-3">
+                    <a class="share-btn facebook" href="#" onclick="window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.location.href), '_blank'); return false;" title="Chia sẻ Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a class="share-btn zalo" th:if="${book.contactPhone != null}" th:href="'https://zalo.me/' + ${book.contactPhone}" target="_blank" title="Nhắn Zalo người bán">
+                        <i class="bi bi-chat-dots-fill"></i>
+                    </a>
+                    <button class="share-btn copy-link" onclick="navigator.clipboard.writeText(window.location.href); if(window.showToast) showToast('Đã copy link!', 'info');" title="Copy link">
+                        <i class="bi bi-link-45deg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Book Information Column -->
+            <div class="col-12 col-md-7 col-lg-8 d-flex flex-column">
+                
+                <!-- Category Tag -->
+                <div class="mb-2">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-3 py-2 rounded-pill" 
+                          th:text="${book.category != null ? book.category.name : 'Giáo trình'}">
+                        Môn học
+                    </span>
+                </div>
+
+                <!-- Book Title -->
+                <h1 class="fw-extrabold text-dark mb-2 fs-2" th:text="${book.title}">Tên sách giáo trình</h1>
+
+                <!-- Author & Date -->
+                <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mb-4">
+                    <span th:if="${book.author != null && !book.author.isEmpty()}">
+                        <i class="bi bi-pen-fill text-primary"></i> Tác giả: <strong class="text-dark" th:text="${book.author}"></strong>
+                    </span>
+                    <span>
+                        <i class="bi bi-shield-check text-success"></i> Trạng thái: <span class="badge bg-success-subtle text-success border border-success-subtle">Đang sẵn có</span>
+                    </span>
+                    <span>
+                        <i class="bi bi-clock-history text-secondary"></i> Kiểm duyệt: <span class="text-dark fw-medium">Đã xác minh</span>
+                    </span>
+                </div>
+
+                <!-- Price Box -->
+                <div class="detail-price-box mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-baseline gap-2">
+                        <span class="text-secondary fw-semibold">Giá thanh lý:</span>
+                        <span th:if="${book.price != null && book.price > 0}" 
+                              class="display-6 fw-bold text-danger mb-0" 
+                              th:text="${#numbers.formatDecimal(book.price, 0, 'POINT', 0, 'POINT') + ' VNĐ'}">
+                        </span>
+                        <span th:if="${book.price == null || book.price == 0}" class="display-6 fw-bold text-success mb-0">
+                            🎁 Miễn phí / Tặng
+                        </span>
+                    </div>
+
+                    <!-- Nút Thêm vào giỏ & Đặt mua ngay -->
+                    <div th:if="${book.status == 'available' || book.status == null}" class="d-flex flex-wrap gap-2">
+                        <form th:action="@{/gio-hang/them}" method="post" class="m-0">
+                            <input type="hidden" name="bookId" th:value="${book.id}">
+                            <button type="submit" class="btn btn-outline-primary fw-bold rounded-pill px-3 py-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-cart-plus-fill"></i>
+                                <span>Thêm vào giỏ</span>
+                            </button>
+                        </form>
+                        <a th:href="@{/dat-hang(bookId=${book.id})}" class="btn btn-primary-custom fw-bold rounded-pill px-4 py-2 d-flex align-items-center gap-2 shadow-sm">
+                            <i class="bi bi-bag-check-fill"></i>
+                            <span>Đặt mua ngay</span>
+                        </a>
+                    </div>
+                    <span th:if="${book.status == 'sold'}" class="badge bg-secondary fs-6 px-3 py-2 rounded-pill">
+                        <i class="bi bi-bag-x-fill me-1"></i> Sách đã được đặt / bán
+                    </span>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-2">
+                        <i class="bi bi-card-text text-primary"></i> Mô tả chi tiết từ người bán:
+                    </h6>
+                    <div class="p-3 bg-light bg-opacity-50 border rounded-3 text-secondary" style="min-height: 80px; line-height: 1.6;">
+                        <p class="mb-0" th:if="${book.description != null && !book.description.isEmpty()}" th:text="${book.description}"></p>
+                        <p class="mb-0 text-muted fst-italic" th:unless="${book.description != null && !book.description.isEmpty()}">Người bán không để lại mô tả bổ sung.</p>
+                    </div>
+                </div>
+
+                <!-- Promotion Banner: Dịch Vụ Đẩy Top & VIP -->
+                <div class="p-3 mb-4 rounded-3 border promotion-box shadow-xs" style="background: linear-gradient(135deg, rgba(13, 148, 136, 0.08) 0%, rgba(245, 158, 11, 0.08) 100%); border-color: rgba(245, 158, 11, 0.35) !important;">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <div class="fw-bold text-dark d-flex align-items-center gap-2 mb-1">
+                                <span class="badge bg-warning text-dark"><i class="bi bi-rocket-takeoff-fill me-1"></i> Dịch Vụ Sàn</span>
+                                <span>Tăng tốc bán giáo trình nhanh hơn</span>
+                                <span th:if="${book.isFeatured}" class="badge bg-danger shadow-xs"><i class="bi bi-star-fill me-1"></i>Đang là Sách VIP</span>
+                            </div>
+                            <small class="text-secondary">Đẩy tin lên đầu trang chủ chỉ <strong>2.000đ</strong> hoặc ghim Sách VIP nổi bật 7 ngày chỉ <strong>10.000đ</strong>.</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1.5 fw-semibold rounded-pill px-3 shadow-2xs" data-bs-toggle="modal" data-bs-target="#bumpTopModal">
+                                <i class="bi bi-arrow-up-circle-fill"></i>
+                                <span>Đẩy Top (2.000đ)</span>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-warning d-flex align-items-center gap-1.5 fw-bold text-dark rounded-pill px-3 shadow-2xs" data-bs-toggle="modal" data-bs-target="#upgradeVipModal">
+                                <i class="bi bi-star-fill"></i>
+                                <span>Lên Sách VIP (10.000đ)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seller Contact Card -->
+                <div class="detail-seller-box shadow-xs mt-auto" data-reveal>
+                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                        <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-person-badge-fill text-primary fs-5"></i> Thông Tin Người Bán (Sinh Viên)
+                        </h6>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-check-circle-fill"></i> Đã xác thực SV
+                        </span>
+                    </div>
+
+                    <div class="row align-items-center g-3">
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="seller-avatar-chip" style="width: 44px; height: 44px; font-size: 1.1rem;" th:text="${book.user != null ? #strings.substring(book.user.name, 0, 1) : 'S'}">S</div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-dark" th:text="${book.user != null ? book.user.name : 'Sinh viên'}"></h6>
+                                    <p class="mb-0 text-muted small" th:if="${book.user != null && book.user.studentCode != null}">
+                                        MSSV: <span class="badge bg-light text-dark border" th:text="${book.user.studentCode}"></span>
+                                    </p>
+                                    <p class="mb-0 text-muted small" th:if="${book.contactEmail != null && !book.contactEmail.isEmpty()}">
+                                        <i class="bi bi-envelope-at-fill text-danger me-1"></i> Gmail: <span class="fw-semibold text-dark" th:text="${book.contactEmail}"></span>
+                                    </p>
+                                    <p class="mb-0 text-success small fw-semibold mt-1" th:if="${book.contactPhone != null && !book.contactPhone.isEmpty()}">
+                                        <i class="bi bi-telephone-fill me-1"></i> SĐT / Zalo: <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace" th:text="${book.contactPhone}"></span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="col-sm-6 text-sm-end d-flex flex-column gap-2">
+                            <!-- Nút Chat Zalo Trực Tiếp -->
+                            <a th:if="${book.contactPhone != null && !book.contactPhone.isEmpty()}" 
+                               th:href="'https://zalo.me/' + ${book.contactPhone}" 
+                               target="_blank"
+                               class="btn fw-bold text-white shadow-sm d-flex align-items-center justify-content-center gap-2 py-2"
+                               style="background: linear-gradient(135deg, #0068ff 0%, #0084ff 100%); border: none;">
+                                <i class="bi bi-chat-dots-fill fs-5"></i>
+                                <span>Nhắn Tin Zalo (<span th:text="${book.contactPhone}"></span>)</span>
+                            </a>
+
+                            <!-- Nút Gọi Điện -->
+                            <a th:if="${book.contactPhone != null && !book.contactPhone.isEmpty()}" 
+                               th:href="'tel:' + ${book.contactPhone}" 
+                               class="btn btn-success fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 py-2">
+                                <i class="bi bi-telephone-fill"></i>
+                                <span>Gọi Điện: <span th:text="${book.contactPhone}"></span></span>
+                            </a>
+
+                            <!-- Nút Email -->
+                            <a th:if="${book.contactEmail != null && !book.contactEmail.isEmpty()}" 
+                               th:href="'mailto:' + ${book.contactEmail} + '?subject=Hỏi mua sách: ' + ${book.title}" 
+                               class="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold shadow-2xs">
+                                <i class="bi bi-envelope-fill"></i>
+                                <span>Gửi Gmail hỏi mua (<span th:text="${book.contactEmail}"></span>)</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Books Section -->
+    <div th:if="${!#lists.isEmpty(relatedBooks)}" class="mt-5" data-reveal>
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h4 class="fw-bold mb-0 d-flex align-items-center gap-2 text-dark">
+                <i class="bi bi-collection-fill text-primary"></i> Giáo trình cùng chuyên mục
+            </h4>
+            <a th:if="${book.category != null}" th:href="@{/(categoryId=${book.category.id})}" class="text-primary fw-semibold text-decoration-none small">
+                Xem tất cả trong mục này &rarr;
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+            <div class="col" th:each="rb : ${relatedBooks}" data-reveal>
+                <div class="card h-100 book-card-next">
+                    <div class="book-cover-wrapper">
+                        <img th:if="${rb.imageUrl != null && !rb.imageUrl.isEmpty()}" 
+                             th:src="${rb.imageUrl}" 
+                             class="book-cover-img" 
+                             alt="Ảnh bìa sách"
+                             loading="lazy"
+                             onerror="this.src='https://placehold.co/400x550/e2e8f0/475569?text=Giao+Trinh';">
+                        <div th:unless="${rb.imageUrl != null && !rb.imageUrl.isEmpty()}" class="d-flex align-items-center justify-content-center h-100 text-muted">
+                            <i class="bi bi-book fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                    <div class="card-body d-flex flex-column p-3">
+                        <h6 class="card-title fw-bold text-dark text-truncate mb-2" th:text="${rb.title}" th:title="${rb.title}"></h6>
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="book-price-tag" th:if="${rb.price != null && rb.price > 0}" th:text="${#numbers.formatDecimal(rb.price, 0, 'POINT', 0, 'POINT') + ' đ'}"></span>
+                                <span class="badge bg-success-subtle text-success fw-bold" th:if="${rb.price == null || rb.price == 0}">Miễn phí</span>
+                            </div>
+                            <a th:href="@{/sach/{id}(id=${rb.id})}" class="btn btn-primary-custom btn-sm w-100">
+                                Xem chi tiết &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1: Đẩy Tin Lên Top (2.000đ) với Mã QR TPBank -->
+    <div class="modal fade" id="bumpTopModal" tabindex="-1" aria-labelledby="bumpTopModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-bottom bg-light">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="bumpTopModalLabel">
+                        <i class="bi bi-arrow-up-circle-fill text-primary"></i> Đẩy Tin Lên Top Trang Chủ
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3">
+                        <span class="badge bg-primary-subtle text-primary px-3 py-1.5 rounded-pill fs-7 fw-semibold">
+                            Phí dịch vụ: <strong>2.000 VNĐ / lượt</strong>
+                        </span>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        Quét mã QR bằng ứng dụng ngân hàng hoặc ví điện tử để chuyển khoản phí đẩy bài:
+                    </p>
+                    
+                    <!-- TPBank QR Image -->
+                    <div class="d-inline-block p-2 bg-white border rounded-3 shadow-sm mb-3">
+                        <img th:src="@{/images/tpbank-qr.jpg}" 
+                             src="/images/tpbank-qr.jpg"
+                             alt="Mã QR TPBank Đẩy Top" 
+                             class="img-fluid rounded-2" 
+                             style="max-width: 250px; max-height: 480px; object-fit: contain;">
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 text-start small mb-3 border">
+                        <div class="d-flex justify-content-between mb-1.5">
+                            <span class="text-secondary">Ngân hàng:</span>
+                            <strong class="text-dark fw-bold">TPBank (Tiên Phong Bank)</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1.5">
+                            <span class="text-secondary">Số tài khoản:</span>
+                            <strong class="text-primary font-monospace fs-6">5694 5888 888</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1.5">
+                            <span class="text-secondary">Chủ tài khoản:</span>
+                            <strong class="text-dark fw-bold">MAI VAN TUAN</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1.5">
+                            <span class="text-secondary">Nội dung CK:</span>
+                            <strong class="badge bg-primary text-white font-monospace fs-7" th:text="'TOP ' + ${book.id}">TOP 1</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-secondary">Số tiền:</span>
+                            <strong class="text-success fs-6 fw-bold">2.000 VNĐ</strong>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info py-2 px-3 small text-start border-0 bg-info-subtle mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill text-info fs-5 flex-shrink-0"></i>
+                        <span>Sau khi chuyển khoản, bấm nút xác nhận dưới đây. Admin sẽ kiểm tra và duyệt sách lên Top 1 ngay!</span>
+                    </div>
+
+                    <form th:action="@{/payment/bump-top}" method="post">
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+                        <button type="submit" class="btn btn-primary-custom w-100 py-2.5 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-send-check-fill fs-5"></i>
+                            <span>Tôi Đã Chuyển Khoản 2.000đ (Gửi Duyệt)</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Nâng Cấp Sách VIP với Mã QR TPBank -->
+    <div class="modal fade" id="upgradeVipModal" tabindex="-1" aria-labelledby="upgradeVipModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-bottom" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(234, 179, 8, 0.1) 100%);">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="upgradeVipModalLabel">
+                        <i class="bi bi-star-fill text-warning"></i> Nâng Cấp Gói Sách VIP Nổi Bật
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="text-secondary small mb-3">
+                        Sách VIP được gắn huy hiệu nổi bật viền vàng, luôn ưu tiên hiển thị ở vị trí đầu trang chủ và đầu kết quả tìm kiếm!
+                    </p>
+
+                    <!-- TPBank QR Image -->
+                    <div class="d-inline-block p-2 bg-white border rounded-3 shadow-sm mb-3">
+                        <img th:src="@{/images/tpbank-qr.jpg}" 
+                             src="/images/tpbank-qr.jpg"
+                             alt="Mã QR TPBank Nâng Cấp VIP" 
+                             class="img-fluid rounded-2" 
+                             style="max-width: 250px; max-height: 480px; object-fit: contain;">
+                    </div>
+
+                    <form th:action="@{/payment/upgrade-vip}" method="post">
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold text-dark">Chọn gói thời hạn VIP:</label>
+                            <select name="days" class="form-select">
+                                <option value="7" selected>👑 Gói VIP 7 Ngày - 10.000 VNĐ</option>
+                                <option value="30">🔥 Gói VIP 30 Ngày (Tiết kiệm) - 30.000 VNĐ</option>
+                            </select>
+                        </div>
+
+                        <div class="p-3 bg-light rounded-3 text-start small mb-3 border">
+                            <div class="d-flex justify-content-between mb-1.5">
+                                <span class="text-secondary">Ngân hàng:</span>
+                                <strong class="text-dark fw-bold">TPBank (Tiên Phong Bank)</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1.5">
+                                <span class="text-secondary">Số tài khoản:</span>
+                                <strong class="text-dark font-monospace fs-6">5694 5888 888</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1.5">
+                                <span class="text-secondary">Chủ tài khoản:</span>
+                                <strong class="text-dark fw-bold">MAI VAN TUAN</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-secondary">Nội dung CK:</span>
+                                <strong class="badge bg-warning text-dark font-monospace fs-7" th:text="'VIP ' + ${book.id}">VIP 1</strong>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning py-2 px-3 small text-start border-0 bg-warning-subtle mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-info-circle-fill text-warning fs-5 flex-shrink-0"></i>
+                            <span>Admin sẽ kiểm tra biến động số dư tài khoản TPBank và kích hoạt huy hiệu VIP cho sách của bạn.</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning w-100 py-2.5 fw-bold text-dark shadow-sm d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-send-check-fill fs-5"></i>
+                            <span>Tôi Đã Chuyển Khoản Gói VIP (Gửi Duyệt)</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<!-- Back to Top -->
+<div th:replace="~{fragments/footer :: back-to-top}"></div>
+
+<!-- Toast Container -->
+<div th:replace="~{fragments/footer :: toast-container}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

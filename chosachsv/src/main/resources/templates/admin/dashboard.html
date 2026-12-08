@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Bảng Điều Khiển Quản Trị - Chợ Sách Sinh Viên')}"></head>
+<body>
+
+<!-- Scroll Progress Bar -->
+<div th:replace="~{fragments/footer :: scroll-progress}"></div>
+
+<!-- Admin Topbar Navigation -->
+<nav class="admin-navbar py-2 px-3 px-lg-4">
+    <div class="container-fluid d-flex align-items-center justify-content-between">
+        
+        <!-- Brand & System Status -->
+        <div class="d-flex align-items-center gap-3">
+            <a class="navbar-brand d-flex align-items-center gap-2 m-0" th:href="@{/admin}">
+                <i class="bi bi-shield-lock-fill fs-3" style="color: var(--primary-color);"></i>
+                <span class="fw-extrabold fs-4">Chợ Sách SV</span>
+                <span class="badge rounded-pill fw-bold" style="background: rgba(13, 148, 136, 0.15); color: var(--primary-color); border: 1px solid var(--border-color); font-size: 0.72rem; letter-spacing: 0.05em;">ADMIN PORTAL</span>
+            </a>
+            <div class="d-none d-lg-flex align-items-center gap-2 ps-3 border-start">
+                <span class="badge-dot"></span>
+                <span class="text-secondary small fw-semibold">Hệ thống trực tuyến (Port 8080)</span>
+            </div>
+        </div>
+
+        <!-- Right Side: Theme controls, View Site, User Profile -->
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+            
+            <!-- Quick Link: View Website -->
+            <a th:href="@{/}" target="_blank" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1.5 rounded-pill px-3 fw-semibold">
+                <i class="bi bi-box-arrow-up-right"></i>
+                <span class="d-none d-sm-inline">Xem Website</span>
+            </a>
+
+            <!-- Color Theme Switcher (Xanh Ngọc / Xanh Lam) -->
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary border-0 rounded-circle p-2 d-flex align-items-center justify-content-center" 
+                        id="colorThemeBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Đổi màu nền (Xanh Ngọc / Xanh Lam)" style="width:38px;height:38px;">
+                    <i class="bi bi-palette-fill" style="color: var(--primary-color);"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-animated shadow border-0 mt-2 p-2 rounded-3" style="min-width: 175px;">
+                    <li><h6 class="dropdown-header text-uppercase small fw-bold px-2 py-1">Tông Màu Nền</h6></li>
+                    <li>
+                        <button class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" onclick="setColorTheme('teal')">
+                            <span style="width:14px;height:14px;background:#0d9488;border-radius:50%;display:inline-block;box-shadow:0 0 6px rgba(13,148,136,0.5);"></span>
+                            <span>💎 Xanh Ngọc</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" onclick="setColorTheme('ocean')">
+                            <span style="width:14px;height:14px;background:#0284c7;border-radius:50%;display:inline-block;box-shadow:0 0 6px rgba(2,132,199,0.5);"></span>
+                            <span>🌊 Xanh Lam</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Dark Mode Toggle -->
+            <button class="btn btn-outline-secondary border-0 rounded-circle p-2 d-flex align-items-center justify-content-center" 
+                    id="darkModeToggle" title="Chuyển chế độ sáng/tối" style="width:38px;height:38px;">
+                <i class="bi bi-moon-stars-fill" id="darkModeIcon"></i>
+            </button>
+
+            <!-- Admin Profile Dropdown -->
+            <div class="dropdown border-start ps-2 ps-md-3">
+                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 py-1 px-2 rounded-3" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="seller-avatar-chip" style="width: 38px; height: 38px; font-size: 1rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="d-none d-md-block text-start">
+                        <div class="fw-bold text-dark small" th:text="${currentUser.name}">Quản trị viên</div>
+                        <span class="badge bg-danger" style="font-size: 0.68rem;">ADMIN</span>
+                    </div>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-animated shadow border-0 mt-2 p-2 rounded-3" style="min-width: 210px;">
+                    <li>
+                        <div class="px-2 py-1">
+                            <div class="fw-bold text-dark small" th:text="${currentUser.name}">Admin</div>
+                            <small class="text-secondary" th:text="${currentUser.email}">admin@chosachsv.edu.vn</small>
+                        </div>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <a class="dropdown-item py-2 d-flex align-items-center gap-2 text-danger rounded-2" th:href="@{/dang-xuat}">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Đăng xuất Quản trị</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<!-- Main Container with Sidebar + Content -->
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar Navigation -->
+        <aside class="col-lg-2 col-md-3 p-3 admin-sidebar d-none d-md-block">
+            <div class="mb-3 text-uppercase text-secondary fw-bold px-2" style="font-size: 0.72rem; letter-spacing: 0.08em;">
+                Điều Khiển Quản Trị
+            </div>
+            
+            <nav class="nav flex-column gap-1">
+                <a th:href="@{/admin?tab=dashboard}" 
+                   class="admin-nav-link" 
+                   th:classappend="${tab == 'dashboard' or tab == null ? 'active' : ''}">
+                    <i class="bi bi-grid-1x2-fill fs-5"></i>
+                    <span>Tổng Quan</span>
+                </a>
+                
+                <a th:href="@{/admin?tab=books}" 
+                   class="admin-nav-link" 
+                   th:classappend="${tab == 'books' ? 'active' : ''}">
+                    <i class="bi bi-journal-bookmark-fill fs-5"></i>
+                    <span>Quản Lý Sách</span>
+                    <span class="badge bg-secondary rounded-pill ms-auto small" th:text="${totalBooks}">0</span>
+                </a>
+                
+                <a th:href="@{/admin?tab=categories}" 
+                   class="admin-nav-link" 
+                   th:classappend="${tab == 'categories' ? 'active' : ''}">
+                    <i class="bi bi-tags-fill fs-5"></i>
+                    <span>Danh Mục Khoa</span>
+                    <span class="badge bg-secondary rounded-pill ms-auto small" th:text="${totalCategories}">0</span>
+                </a>
+                
+                <a th:href="@{/admin?tab=users}" 
+                   class="admin-nav-link" 
+                   th:classappend="${tab == 'users' ? 'active' : ''}">
+                    <i class="bi bi-people-fill fs-5"></i>
+                    <span>Người Dùng</span>
+                    <span class="badge bg-secondary rounded-pill ms-auto small" th:text="${totalUsers}">0</span>
+                </a>
+                
+                <a th:href="@{/admin?tab=contacts}" 
+                   class="admin-nav-link" 
+                   th:classappend="${tab == 'contacts' ? 'active' : ''}">
+                    <i class="bi bi-chat-dots-fill fs-5"></i>
+                    <span>Hộp Thư Liên Hệ</span>
+                    <span th:if="${unresolvedContacts > 0}" class="badge bg-danger rounded-pill ms-auto small" th:text="${unresolvedContacts}">0</span>
+                    <span th:if="${unresolvedContacts == 0}" class="badge bg-secondary rounded-pill ms-auto small" th:text="${totalContacts}">0</span>
+                </a>
+                
+                <a th:href="@{/admin?tab=revenue}" 
+                   class="admin-nav-link" 
+                   th:classappend="${tab == 'revenue' ? 'active' : ''}">
+                    <i class="bi bi-wallet2 fs-5"></i>
+                    <span>Doanh Thu &amp; Dịch Vụ</span>
+                    <span class="badge bg-success rounded-pill ms-auto small" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'POINT') + 'đ'}">0đ</span>
+                </a>
+
+                <a th:href="@{/admin?tab=orders}" 
+                   class="admin-nav-link" 
+                   th:classappend="${tab == 'orders' ? 'active' : ''}">
+                    <i class="bi bi-bag-check-fill fs-5"></i>
+                    <span>Quản Lý Đơn Hàng</span>
+                    <span th:if="${pendingOrdersCount > 0}" class="badge bg-warning text-dark rounded-pill ms-auto small" th:text="${pendingOrdersCount}">0</span>
+                    <span th:if="${pendingOrdersCount == 0}" class="badge bg-secondary rounded-pill ms-auto small" th:text="${totalOrders}">0</span>
+                </a>
+            </nav>
+
+            <hr class="my-4 border-secondary opacity-25">
+
+            <!-- System Info Widget -->
+            <div class="p-3 rounded-3 border" style="background: rgba(13, 148, 136, 0.05); border-color: var(--border-color) !important;">
+                <div class="fw-bold small text-dark mb-1 d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check" style="color: var(--primary-color);"></i>
+                    <span>Hệ Thống Trực Tuyến</span>
+                </div>
+                <div class="d-flex flex-column gap-1 text-secondary small" style="font-size: 0.76rem;">
+                    <div>• <strong>Spring Boot:</strong> 3.x / Java 26</div>
+                    <div>• <strong>Database:</strong> MySQL 8.x</div>
+                    <div>• <strong>Bảo mật:</strong> RBAC Session</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="col-lg-10 col-md-9 p-3 p-md-4">
+
+            <!-- Mobile Navigation Horizontal Scroll -->
+            <div class="d-md-none mb-3">
+                <div class="nav nav-pills gap-2 overflow-auto flex-nowrap pb-2">
+                    <a th:href="@{/admin?tab=dashboard}" class="nav-link rounded-pill" th:classappend="${tab == 'dashboard' or tab == null ? 'active' : 'bg-white border'}">Tổng Quan</a>
+                    <a th:href="@{/admin?tab=books}" class="nav-link rounded-pill" th:classappend="${tab == 'books' ? 'active' : 'bg-white border'}">Sách (<span th:text="${totalBooks}"></span>)</a>
+                    <a th:href="@{/admin?tab=categories}" class="nav-link rounded-pill" th:classappend="${tab == 'categories' ? 'active' : 'bg-white border'}">Khoa/Ngành</a>
+                    <a th:href="@{/admin?tab=users}" class="nav-link rounded-pill" th:classappend="${tab == 'users' ? 'active' : 'bg-white border'}">Người Dùng</a>
+                    <a th:href="@{/admin?tab=contacts}" class="nav-link rounded-pill" th:classappend="${tab == 'contacts' ? 'active' : 'bg-white border'}">Tin Nhắn (<span th:text="${totalContacts}"></span>)</a>
+                    <a th:href="@{/admin?tab=revenue}" class="nav-link rounded-pill" th:classappend="${tab == 'revenue' ? 'active' : 'bg-white border'}">Doanh Thu (<span th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'POINT') + 'đ'}"></span>)</a>
+                    <a th:href="@{/admin?tab=orders}" class="nav-link rounded-pill" th:classappend="${tab == 'orders' ? 'active' : 'bg-white border'}">Đơn Hàng (<span th:text="${totalOrders}">0</span>)</a>
+                </div>
+            </div>
+
+            <!-- Notification Alerts -->
+            <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <div>
+                    <span th:if="${param.success[0] == 'status_updated'}">Đã cập nhật trạng thái sách thành công!</span>
+                    <span th:if="${param.success[0] == 'book_deleted'}">Đã xóa bài đăng sách khỏi hệ thống!</span>
+                    <span th:if="${param.success[0] == 'category_added'}">Đã thêm danh mục khoa/ngành mới thành công!</span>
+                    <span th:if="${param.success[0] == 'category_updated'}">Đã cập nhật thông tin danh mục thành công!</span>
+                    <span th:if="${param.success[0] == 'category_deleted'}">Đã xóa danh mục thành công!</span>
+                    <span th:if="${param.success[0] == 'user_updated'}">Đã cập nhật trạng thái tài khoản sinh viên!</span>
+                    <span th:if="${param.success[0] == 'role_updated'}">Đã thay đổi quyền tài khoản thành công!</span>
+                    <span th:if="${param.success[0] == 'contact_status_updated'}">Đã cập nhật trạng thái xử lý tin nhắn liên hệ!</span>
+                    <span th:if="${param.success[0] == 'contact_deleted'}">Đã xóa tin nhắn liên hệ thành công!</span>
+                    <span th:if="${param.success[0] == 'vip_toggled'}">Đã chuyển đổi trạng thái VIP cho cuốn sách!</span>
+                    <span th:if="${param.success[0] == 'transaction_approved'}">Đã duyệt giao dịch thành công! Cuốn sách tương ứng đã được kích hoạt Đẩy Top / Gói VIP!</span>
+                    <span th:if="${param.success[0] == 'transaction_rejected'}">Đã từ chối giao dịch (chưa nhận được thanh toán)!</span>
+                    <span th:if="${param.success[0] == 'transaction_created'}">Đã thêm bản ghi giao dịch hoa hồng mới thành công!</span>
+                    <span th:if="${param.success[0] == 'transaction_updated'}">Đã cập nhật thông tin giao dịch thành công!</span>
+                    <span th:if="${param.success[0] == 'transaction_deleted'}">Đã xóa bản ghi giao dịch doanh thu!</span>
+                    <span th:if="${param.success[0] == 'seed_success'}">Đã nạp các giao dịch mẫu và tạo doanh thu thành công!</span>
+                    <span th:if="${param.success[0] == 'order_updated'}">Đã cập nhật trạng thái đơn hàng thành công!</span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show border-0 shadow-sm d-flex align-items-center gap-2 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <div>
+                    <span th:if="${param.error[0] == 'cannot_delete'}">Không thể xóa danh mục này do đang có sách trực thuộc. Vui lòng chuyển hoặc xóa sách liên quan trước!</span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 1: TỔNG QUAN (DASHBOARD) -->
+            <!-- ============================================================== -->
+            <div th:if="${tab == 'dashboard' or tab == null}">
+                
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">
+                            Xin chào, <span th:text="${currentUser.name}">Admin</span> 👋
+                        </h3>
+                        <p class="text-secondary small mb-0">Báo cáo dữ liệu thị trường giáo trình và người dùng sinh viên thời gian thực.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/admin?tab=books}" class="btn btn-primary-custom d-flex align-items-center gap-2 shadow-sm">
+                            <i class="bi bi-journal-check"></i>
+                            <span>Quản Lý Sách</span>
+                        </a>
+                        <a th:href="@{/dang-sach}" target="_blank" class="btn btn-success-custom d-flex align-items-center gap-2 shadow-sm">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span>Đăng Sách Mới</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Stat Cards -->
+                <div class="row g-3 g-md-4 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Tổng Đầu Sách</span>
+                                <div class="admin-stat-icon" style="background: rgba(13, 148, 136, 0.15); color: #0d9488;">
+                                    <i class="bi bi-journals"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-dark mb-1" th:text="${totalBooks}">0</h2>
+                            <small class="text-success fw-semibold d-flex align-items-center gap-1">
+                                <i class="bi bi-arrow-up-right"></i> Đang lưu trữ trong DB
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Sách Đang Sẵn Có</span>
+                                <div class="admin-stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                                    <i class="bi bi-check2-circle"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-success mb-1" th:text="${availableBooks}">0</h2>
+                            <small class="text-secondary">Hiển thị trên sàn giao dịch</small>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Sách Đã Bán / Tặng</span>
+                                <div class="admin-stat-icon" style="background: rgba(2, 132, 199, 0.15); color: #0284c7;">
+                                    <i class="bi bi-bag-check-fill"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-info mb-1" th:text="${soldBooks}">0</h2>
+                            <small class="text-secondary">Giao dịch sinh viên hoàn tất</small>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Sinh Viên Đăng Ký</span>
+                                <div class="admin-stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-warning mb-1" th:text="${totalUsers}">0</h2>
+                            <small class="text-secondary">Thành viên có tài khoản</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Books and Users Grid -->
+                <div class="row g-4">
+                    
+                    <!-- Recent Books -->
+                    <div class="col-lg-8">
+                        <div class="admin-table-card p-4">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h5 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                    <i class="bi bi-clock-history" style="color: var(--primary-color);"></i>
+                                    <span>Giáo Trình Mới Đăng Gần Đây</span>
+                                </h5>
+                                <a th:href="@{/admin?tab=books}" class="fw-semibold small text-decoration-none" style="color: var(--primary-color);">
+                                    Xem tất cả &rarr;
+                                </a>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table admin-table align-middle table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Bìa sách</th>
+                                            <th>Tên giáo trình</th>
+                                            <th>Chuyên ngành</th>
+                                            <th>Giá bán</th>
+                                            <th>Trạng thái</th>
+                                            <th class="text-end">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:if="${#lists.isEmpty(recentBooks)}">
+                                            <td colspan="6" class="text-center py-4 text-muted">Chưa có giáo trình nào.</td>
+                                        </tr>
+                                        <tr th:each="book : ${recentBooks}">
+                                            <td style="width: 54px;">
+                                                <img th:if="${book.imageUrl != null && !book.imageUrl.isEmpty()}" 
+                                                     th:src="${book.imageUrl}" 
+                                                     class="rounded-3 object-fit-cover border shadow-2xs" 
+                                                     style="width: 44px; height: 56px;" 
+                                                     onerror="this.src='https://placehold.co/100x140/e2e8f0/475569?text=Sach';">
+                                                <div th:unless="${book.imageUrl != null && !book.imageUrl.isEmpty()}" 
+                                                     class="bg-light rounded-3 d-flex align-items-center justify-content-center text-muted border" 
+                                                     style="width: 44px; height: 56px;">
+                                                    <i class="bi bi-book fs-4"></i>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold text-dark text-truncate" style="max-width: 220px;" th:text="${book.title}">Tên sách</div>
+                                                <small class="text-secondary" th:text="${book.author != null ? book.author : 'Chưa rõ tác giả'}"></small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border" th:text="${book.category != null ? book.category.name : 'Giáo trình'}"></span>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold text-danger" th:if="${book.price != null && book.price > 0}" th:text="${#numbers.formatDecimal(book.price, 0, 'POINT', 0, 'POINT') + ' đ'}"></span>
+                                                <span class="badge bg-success-subtle text-success" th:if="${book.price == null || book.price == 0}">0 VNĐ (Tặng)</span>
+                                            </td>
+                                            <td>
+                                                <span th:if="${book.status == 'available' || book.status == null}" class="badge bg-success-subtle text-success border border-success-subtle">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Sẵn có
+                                                </span>
+                                                <span th:if="${book.status == 'sold'}" class="badge bg-secondary-subtle text-secondary border">Đã bán</span>
+                                                <span th:if="${book.status == 'hidden'}" class="badge bg-danger-subtle text-danger border border-danger-subtle">Đang ẩn</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a th:href="@{/sach/{id}(id=${book.id})}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1" title="Xem trên web">
+                                                    <i class="bi bi-box-arrow-up-right"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Categories Summary & Recent Users -->
+                    <div class="col-lg-4 d-flex flex-column gap-4">
+                        
+                        <!-- Categories Summary with Progress -->
+                        <div class="admin-table-card p-4">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                    <i class="bi bi-pie-chart-fill" style="color: var(--primary-color);"></i>
+                                    <span>Sách Theo Khoa / Ngành</span>
+                                </h6>
+                                <a th:href="@{/admin?tab=categories}" class="small text-decoration-none fw-semibold" style="color: var(--primary-color);">Quản lý</a>
+                            </div>
+
+                            <div class="d-flex flex-column gap-2.5">
+                                <div th:each="cat : ${allCategories}" class="p-2.5 rounded-3 border" style="background: rgba(13, 148, 136, 0.04); border-color: var(--border-color) !important;">
+                                    <div class="d-flex align-items-center justify-content-between mb-1.5">
+                                        <span class="small fw-semibold text-dark text-truncate" th:text="${cat.name}">Tên Khoa</span>
+                                        <span class="badge rounded-pill fw-bold" style="background: rgba(13, 148, 136, 0.15); color: var(--primary-color);" 
+                                              th:text="${bookCountByCategory[cat.id] != null ? bookCountByCategory[cat.id] + ' cuốn' : '0 cuốn'}"></span>
+                                    </div>
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar" role="progressbar" 
+                                             th:style="'width: ' + (${totalBooks > 0 ? (bookCountByCategory[cat.id] != null ? (bookCountByCategory[cat.id] * 100 / totalBooks) : 0) : 0}) + '%; background: var(--btn-primary-gradient);'">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Registered Users -->
+                        <div class="admin-table-card p-4">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                                    <i class="bi bi-person-check-fill text-success"></i>
+                                    <span>Người Dùng Mới Nhất</span>
+                                </h6>
+                                <a th:href="@{/admin?tab=users}" class="small text-decoration-none fw-semibold" style="color: var(--primary-color);">Tất cả</a>
+                            </div>
+
+                            <div class="d-flex flex-column gap-3">
+                                <div th:each="u : ${recentUsers}" class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2.5">
+                                        <div class="seller-avatar-chip" th:text="${#strings.substring(u.name, 0, 1)}">U</div>
+                                        <div>
+                                            <div class="fw-bold text-dark small" th:text="${u.name}">Nguyễn Văn A</div>
+                                            <small class="text-secondary" th:text="${u.studentCode != null ? 'MSSV: ' + u.studentCode : u.email}"></small>
+                                        </div>
+                                    </div>
+                                    <span class="badge" th:classappend="${u.role == 'admin' ? 'bg-danger' : 'bg-secondary'}" th:text="${u.role}">student</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 2: QUẢN LÝ SÁCH (BOOKS) -->
+            <!-- ============================================================== -->
+            <div th:if="${tab == 'books'}">
+                
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">Quản Lý Toàn Bộ Giáo Trình</h3>
+                        <p class="text-secondary small mb-0">Duyệt sách, đổi trạng thái (sẵn có, đã bán, tạm ẩn) hoặc xóa tin thanh lý vi phạm.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/dang-sach}" target="_blank" class="btn btn-success-custom d-flex align-items-center gap-2 shadow-sm">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span>Đăng Sách Mới</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Bar -->
+                <div class="admin-table-card p-3 mb-4">
+                    <form th:action="@{/admin}" method="get" class="row g-2 align-items-center">
+                        <input type="hidden" name="tab" value="books">
+
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                                <input type="text" name="keyword" class="form-control border-start-0" placeholder="Tìm theo tên sách, tác giả, người bán..." th:value="${keyword}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select name="categoryId" class="form-select">
+                                <option value="">-- Tất cả chuyên ngành --</option>
+                                <option th:each="cat : ${allCategories}" 
+                                        th:value="${cat.id}" 
+                                        th:text="${cat.name}" 
+                                        th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select name="status" class="form-select">
+                                <option value="">-- Tất cả trạng thái --</option>
+                                <option value="available" th:selected="${selectedStatus == 'available'}">Sẵn có (Hiển thị sàn)</option>
+                                <option value="pending_approval" th:selected="${selectedStatus == 'pending_approval'}">⏳ Chờ duyệt hoa hồng 8%</option>
+                                <option value="sold" th:selected="${selectedStatus == 'sold'}">Đã bán</option>
+                                <option value="hidden" th:selected="${selectedStatus == 'hidden'}">Đang ẩn (Tạm khóa)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary-custom w-100 fw-semibold justify-content-center">
+                                <i class="bi bi-funnel-fill"></i> Lọc
+                            </button>
+                            <a th:href="@{/admin(tab='books')}" class="btn btn-outline-secondary" title="Đặt lại bộ lọc">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Books Table -->
+                <div class="admin-table-card">
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Bìa sách</th>
+                                    <th>Tiêu đề &amp; Tác giả</th>
+                                    <th>Chuyên ngành</th>
+                                    <th>Người đăng (SV)</th>
+                                    <th>Giá bán</th>
+                                    <th>Tình trạng</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(allBooks)}">
+                                    <td colspan="9" class="text-center py-5 text-muted">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                        Không tìm thấy cuốn sách nào phù hợp với bộ lọc.
+                                    </td>
+                                </tr>
+                                <tr th:each="book : ${allBooks}">
+                                    <td class="text-muted small fw-bold" th:text="${'#' + book.id}">#1</td>
+                                    <td style="width: 54px;">
+                                        <img th:if="${book.imageUrl != null && !book.imageUrl.isEmpty()}" 
+                                             th:src="${book.imageUrl}" 
+                                             class="rounded-3 object-fit-cover border shadow-2xs" 
+                                             style="width: 44px; height: 56px;" 
+                                             onerror="this.src='https://placehold.co/100x140/e2e8f0/475569?text=Sach';">
+                                        <div th:unless="${book.imageUrl != null && !book.imageUrl.isEmpty()}" 
+                                             class="bg-light rounded-3 d-flex align-items-center justify-content-center text-muted border" 
+                                             style="width: 44px; height: 56px;">
+                                            <i class="bi bi-book fs-4"></i>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1.5">
+                                            <a th:href="@{/sach/{id}(id=${book.id})}" target="_blank" class="fw-bold text-dark text-decoration-none text-truncate d-block" style="max-width: 180px;" th:text="${book.title}"></a>
+                                            <span th:if="${book.isFeatured}" class="badge bg-warning text-dark border border-warning shadow-2xs" style="font-size: 0.65rem;" title="Sách VIP Nổi Bật">⭐ VIP</span>
+                                        </div>
+                                        <small class="text-secondary" th:text="${book.author != null ? book.author : 'Chưa rõ tác giả'}"></small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border" th:text="${book.category != null ? book.category.name : 'Chung'}"></span>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-semibold text-dark" th:text="${book.user != null ? book.user.name : 'Ẩn danh'}"></div>
+                                        <div class="text-secondary small" th:text="${book.user != null ? (book.user.studentCode != null ? 'MSSV: ' + book.user.studentCode : book.user.email) : ''}"></div>
+                                        <div th:if="${book.contactPhone != null && !book.contactPhone.isEmpty()}" class="mt-0.5">
+                                            <a th:href="'https://zalo.me/' + ${book.contactPhone}" target="_blank" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none">
+                                                <i class="bi bi-chat-dots-fill me-1"></i>Zalo: <span th:text="${book.contactPhone}"></span>
+                                            </a>
+                                        </div>
+                                        <div th:if="${book.contactEmail != null && !book.contactEmail.isEmpty()}" class="mt-0.5">
+                                            <a th:href="'mailto:' + ${book.contactEmail}" class="badge bg-danger-subtle text-danger border border-danger-subtle text-decoration-none" title="Gmail liên hệ">
+                                                <i class="bi bi-envelope-fill me-1"></i><span th:text="${book.contactEmail}"></span>
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-danger" th:if="${book.price != null && book.price > 0}" th:text="${#numbers.formatDecimal(book.price, 0, 'POINT', 0, 'POINT') + ' đ'}"></span>
+                                        <span class="badge bg-success-subtle text-success" th:if="${book.price == null || book.price == 0}">Miễn phí (Tặng)</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${book.conditionBook == 'new'}" class="badge bg-success-subtle text-success border border-success-subtle">Mới 100%</span>
+                                        <span th:if="${book.conditionBook == 'used_good'}" class="badge bg-primary-subtle text-primary border border-primary-subtle">Còn tốt</span>
+                                        <span th:if="${book.conditionBook == 'used_bad'}" class="badge bg-warning-subtle text-warning border border-warning">Đã cũ</span>
+                                    </td>
+                                    <td>
+                                        <div th:if="${book.status == 'pending_approval'}" class="mb-1">
+                                            <span class="badge bg-warning text-dark border border-warning">
+                                                <i class="bi bi-hourglass-split me-1"></i>Chờ nộp hoa hồng
+                                            </span>
+                                            <div class="small text-danger fw-bold" th:if="${book.commissionFee != null and book.commissionFee > 0}" th:text="'Phí 8%: ' + ${#numbers.formatDecimal(book.commissionFee, 0, 'POINT', 0, 'POINT') + ' đ'}"></div>
+                                        </div>
+                                        <form th:action="@{/admin/books/status}" method="post" class="d-inline">
+                                            <input type="hidden" name="bookId" th:value="${book.id}">
+                                            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 135px;">
+                                                <option value="available" th:selected="${book.status == 'available' || book.status == null}">Sẵn có</option>
+                                                <option value="pending_approval" th:selected="${book.status == 'pending_approval'}">⏳ Chờ hoa hồng</option>
+                                                <option value="sold" th:selected="${book.status == 'sold'}">Đã bán</option>
+                                                <option value="hidden" th:selected="${book.status == 'hidden'}">Ẩn tin</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1.5 align-items-center">
+                                            <!-- Duyệt nhanh nếu đang chờ hoa hồng -->
+                                            <form th:if="${book.status == 'pending_approval'}" th:action="@{/admin/books/quick-approve}" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận hoa hồng và DUYỆT hiển thị sách này lên sàn?');">
+                                                <input type="hidden" name="bookId" th:value="${book.id}">
+                                                <button type="submit" class="btn btn-sm btn-success fw-bold px-2 py-1" title="Duyệt hoa hồng & Đăng sàn ngay">
+                                                    <i class="bi bi-check2-circle me-1"></i> Duyệt
+                                                </button>
+                                            </form>
+                                            <a th:href="@{/sach/{id}(id=${book.id})}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Xem chi tiết trên web">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <!-- Toggle VIP Button -->
+                                            <form th:action="@{/admin/books/toggle-vip}" method="post">
+                                                <input type="hidden" name="bookId" th:value="${book.id}">
+                                                <button type="submit" class="btn btn-sm" th:classappend="${book.isFeatured ? 'btn-warning text-dark' : 'btn-outline-warning'}" th:title="${book.isFeatured ? 'Hạ cấp VIP' : 'Cấp quyền Sách VIP (7 ngày)'}">
+                                                    <i class="bi bi-star-fill"></i>
+                                                </button>
+                                            </form>
+                                            <!-- Delete Book Form -->
+                                            <form th:action="@{/admin/books/delete}" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn cuốn sách này không? Hành động này không thể hoàn tác!');">
+                                                <input type="hidden" name="bookId" th:value="${book.id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa sách">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 3: QUẢN LÝ DANH MỤC (CATEGORIES) -->
+            <!-- ============================================================== -->
+            <div th:if="${tab == 'categories'}">
+                
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">Quản Lý Danh Mục Khoa / Khối Ngành</h3>
+                        <p class="text-secondary small mb-0">Phân loại tài liệu học tập theo từng khối ngành và khoa viện trong trường.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary-custom d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>Thêm Chuyên Ngành Mới</span>
+                    </button>
+                </div>
+
+                <div class="admin-table-card">
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên Khoa / Ngành</th>
+                                    <th>Mô tả chuyên ngành</th>
+                                    <th>Số giáo trình</th>
+                                    <th class="text-end">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(allCategories)}">
+                                    <td colspan="5" class="text-center py-4 text-muted">Chưa có danh mục nào.</td>
+                                </tr>
+                                <tr th:each="cat : ${allCategories}">
+                                    <td class="text-muted small fw-bold" th:text="${'#' + cat.id}">#1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: rgba(13, 148, 136, 0.15); color: var(--primary-color);">
+                                                <i class="bi bi-tag-fill small"></i>
+                                            </div>
+                                            <span class="fw-bold text-dark" th:text="${cat.name}">Tên danh mục</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-secondary small" th:text="${cat.description != null && !cat.description.isEmpty() ? cat.description : 'Chưa có mô tả'}"></td>
+                                    <td>
+                                        <span class="badge rounded-pill fw-bold" style="background: rgba(13, 148, 136, 0.15); color: var(--primary-color);" 
+                                              th:text="${bookCountByCategory[cat.id] != null ? bookCountByCategory[cat.id] + ' cuốn' : '0 cuốn'}">
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1.5">
+                                            <!-- Button Edit Modal -->
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-secondary" 
+                                                    title="Chỉnh sửa danh mục"
+                                                    data-bs-toggle="modal" 
+                                                    th:data-bs-target="'#editCatModal' + ${cat.id}">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+
+                                            <!-- Button Delete Category -->
+                                            <form th:action="@{/admin/categories/delete}" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này? Lưu ý: Nếu danh mục có sách sẽ không thể xóa.');">
+                                                <input type="hidden" name="id" th:value="${cat.id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa danh mục">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        <!-- Modal Sửa Danh Mục -->
+                                        <div class="modal fade text-start" th:id="'editCatModal' + ${cat.id}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content border-0 shadow-lg rounded-4">
+                                                    <div class="modal-header border-bottom">
+                                                        <h5 class="modal-title fw-bold">Chỉnh Sửa Danh Mục</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <form th:action="@{/admin/categories/edit}" method="post">
+                                                        <input type="hidden" name="id" th:value="${cat.id}">
+                                                        <div class="modal-body">
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Tên danh mục (*)</label>
+                                                                <input type="text" name="name" class="form-control" required th:value="${cat.name}">
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label">Mô tả danh mục</label>
+                                                                <textarea name="description" class="form-control" rows="3" th:text="${cat.description}"></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer border-top">
+                                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                                                            <button type="submit" class="btn btn-primary-custom">Lưu Thay Đổi</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Modal Thêm Danh Mục Mới -->
+                <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4">
+                            <div class="modal-header border-bottom">
+                                <h5 class="modal-title fw-bold">Thêm Chuyên Ngành Mới</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form th:action="@{/admin/categories/add}" method="post">
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Tên chuyên ngành / Khoa (*)</label>
+                                        <input type="text" name="name" class="form-control" required placeholder="VD: Y Dược - Điều dưỡng">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Mô tả ngắn</label>
+                                        <textarea name="description" class="form-control" rows="3" placeholder="VD: Sách giáo trình chuyên ngành giải phẫu, dược lý..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                                    <button type="submit" class="btn btn-primary-custom">
+                                        <i class="bi bi-plus-lg me-1"></i> Thêm Danh Mục
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 4: QUẢN LÝ NGƯỜI DÙNG (USERS) -->
+            <!-- ============================================================== -->
+            <div th:if="${tab == 'users'}">
+                
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">Quản Lý Tài Khoản Sinh Viên</h3>
+                        <p class="text-secondary small mb-0">Theo dõi thông tin, phân quyền Quản trị viên và khóa/mở khóa tài khoản bảo vệ an toàn sàn.</p>
+                    </div>
+                </div>
+
+                <div class="admin-table-card">
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Họ và tên</th>
+                                    <th>Mã sinh viên</th>
+                                    <th>Email</th>
+                                    <th>Số điện thoại</th>
+                                    <th>Vai trò (Role)</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(allUsers)}">
+                                    <td colspan="8" class="text-center py-4 text-muted">Chưa có người dùng nào.</td>
+                                </tr>
+                                <tr th:each="u : ${allUsers}">
+                                    <td class="text-muted small fw-bold" th:text="${'#' + u.id}">#1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="seller-avatar-chip" th:text="${#strings.substring(u.name, 0, 1)}">U</div>
+                                            <div>
+                                                <span class="fw-bold text-dark" th:text="${u.name}">Nguyễn Văn A</span>
+                                                <i th:if="${u.role == 'admin'}" class="bi bi-patch-check-fill ms-1" style="color: var(--primary-color);" title="Quản trị viên"></i>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border" th:text="${u.studentCode != null ? u.studentCode : 'N/A'}"></span>
+                                    </td>
+                                    <td th:text="${u.email}">user@email.com</td>
+                                    <td th:text="${u.phone != null ? u.phone : 'Chưa có'}">090xxxx</td>
+                                    <td>
+                                        <span th:if="${u.role == 'admin'}" class="badge bg-danger">ADMIN</span>
+                                        <span th:unless="${u.role == 'admin'}" class="badge bg-secondary">Sinh viên</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${u.active}" class="badge bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Hoạt động
+                                        </span>
+                                        <span th:unless="${u.active}" class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            <i class="bi bi-lock-fill me-1"></i> Đã khóa
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1.5">
+                                            <!-- Toggle Role Button -->
+                                            <form th:action="@{/admin/users/toggle-role}" method="post">
+                                                <input type="hidden" name="userId" th:value="${u.id}">
+                                                <button type="submit" 
+                                                        class="btn btn-sm btn-outline-secondary" 
+                                                        th:title="${u.role == 'admin' ? 'Hạ cấp xuống Sinh viên' : 'Nâng cấp lên Admin'}"
+                                                        th:disabled="${u.id == currentUser.id}">
+                                                    <i class="bi bi-arrow-left-right me-1"></i>
+                                                    <span th:text="${u.role == 'admin' ? 'Hạ quyền' : 'Cấp Admin'}"></span>
+                                                </button>
+                                            </form>
+
+                                            <!-- Toggle Lock Status Button -->
+                                            <form th:action="@{/admin/users/toggle-status}" method="post">
+                                                <input type="hidden" name="userId" th:value="${u.id}">
+                                                <button type="submit" 
+                                                        class="btn btn-sm" 
+                                                        th:classappend="${u.active ? 'btn-outline-danger' : 'btn-outline-success'}"
+                                                        th:disabled="${u.id == currentUser.id}"
+                                                        th:title="${u.active ? 'Khóa tài khoản này' : 'Mở khóa tài khoản'}">
+                                                    <i class="bi" th:classappend="${u.active ? 'bi-lock-fill' : 'bi-unlock-fill'}"></i>
+                                                    <span th:text="${u.active ? 'Khóa' : 'Mở'}"></span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 5: HỘP THƯ LIÊN HỆ & HỖ TRỢ (CONTACTS) -->
+            <!-- ============================================================== -->
+            <div th:if="${tab == 'contacts'}">
+                
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+                            <i class="bi bi-chat-left-text-fill" style="color: var(--primary-color);"></i>
+                            <span>Hộp Thư Liên Hệ &amp; Hỗ Trợ Sinh Viên</span>
+                        </h3>
+                        <p class="text-secondary small mb-0">Các phản hồi, yêu cầu hỗ trợ và đóng góp ý kiến từ sinh viên trên website.</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 rounded-pill fs-7 d-flex align-items-center gap-1.5">
+                            <i class="bi bi-hourglass-split text-warning"></i> Chờ xử lý: <strong th:text="${unresolvedContacts}">0</strong>
+                        </span>
+                        <span class="badge rounded-pill fs-7 d-flex align-items-center gap-1.5 px-3 py-2" style="background: rgba(13, 148, 136, 0.15); color: var(--primary-color); border: 1px solid var(--border-color);">
+                            <i class="bi bi-inbox-fill"></i> Tổng tin: <strong th:text="${totalContacts}">0</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="admin-table-card">
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Người gửi</th>
+                                    <th>Email / SĐT</th>
+                                    <th>Chủ đề</th>
+                                    <th>Nội dung tin nhắn</th>
+                                    <th>Thời gian gửi</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(allContacts)}">
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="bi bi-chat-square-dots fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                        Hiện tại chưa có tin nhắn liên hệ nào từ sinh viên.
+                                    </td>
+                                </tr>
+                                <tr th:each="c : ${allContacts}">
+                                    <td class="text-muted small fw-bold" th:text="${'#' + c.id}">#1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="seller-avatar-chip" th:text="${#strings.substring(c.name, 0, 1)}">U</div>
+                                            <span class="fw-bold text-dark" th:text="${c.name}">Nguyễn Văn A</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column gap-1">
+                                            <span class="fw-semibold text-dark small" th:text="${c.contactInfo}">email@sinhvien.edu.vn</span>
+                                            <div class="d-flex gap-2">
+                                                <a th:if="${#strings.contains(c.contactInfo, '@')}" 
+                                                   th:href="'mailto:' + ${c.contactInfo} + '?subject=Phản hồi từ Ban Quản Trị Chợ Sách SV'" 
+                                                   class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 0.72rem;">
+                                                    <i class="bi bi-envelope"></i> Gửi Mail
+                                                </a>
+                                                <a th:unless="${#strings.contains(c.contactInfo, '@')}" 
+                                                   th:href="'tel:' + ${c.contactInfo}" 
+                                                   class="btn btn-xs btn-outline-success py-0 px-2" style="font-size: 0.72rem;">
+                                                    <i class="bi bi-telephone"></i> Gọi
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border" th:text="${c.subject != null ? c.subject : 'Chung'}">Chủ đề</span>
+                                    </td>
+                                    <td>
+                                        <div class="p-2.5 rounded-3 small text-secondary border" style="background: rgba(13, 148, 136, 0.04); border-color: var(--border-color) !important; max-width: 320px; white-space: pre-wrap; line-height: 1.5;" th:text="${c.content}">
+                                            Nội dung tin nhắn...
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small class="text-secondary d-block" th:if="${c.createdAt != null}" th:text="${#temporals.format(c.createdAt, 'HH:mm - dd/MM/yyyy')}">14:00 - 30/09/2026</small>
+                                        <small class="text-secondary d-block" th:unless="${c.createdAt != null}">Vừa xong</small>
+                                    </td>
+                                    <td>
+                                        <span th:if="${c.resolved}" class="badge bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Đã xử lý
+                                        </span>
+                                        <span th:unless="${c.resolved}" class="badge bg-warning-subtle text-dark border border-warning">
+                                            <i class="bi bi-hourglass-split me-1 text-warning"></i> Chờ xử lý
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1.5">
+                                            <!-- Toggle Resolved Status Form -->
+                                            <form th:action="@{/admin/contacts/toggle-status}" method="post">
+                                                <input type="hidden" name="contactId" th:value="${c.id}">
+                                                <button type="submit" 
+                                                        class="btn btn-sm" 
+                                                        th:classappend="${c.resolved ? 'btn-outline-secondary' : 'btn-outline-success'}"
+                                                        th:title="${c.resolved ? 'Đánh dấu lại là chưa xử lý' : 'Đánh dấu đã xử lý/phản hồi'}">
+                                                    <i class="bi" th:classappend="${c.resolved ? 'bi-arrow-counterclockwise' : 'bi-check2'}"></i>
+                                                    <span th:text="${c.resolved ? 'Mở lại' : 'Xong'}"></span>
+                                                </button>
+                                            </form>
+
+                                            <!-- Delete Contact Form -->
+                                            <form th:action="@{/admin/contacts/delete}" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa tin nhắn liên hệ này không?');">
+                                                <input type="hidden" name="contactId" th:value="${c.id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa tin nhắn">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 6: QUẢN LÝ DOANH THU & HOA HỒNG DỊCH VỤ (REVENUE) -->
+            <!-- ============================================================== -->
+            <div th:if="${tab == 'revenue'}">
+                
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+                            <i class="bi bi-wallet2" style="color: var(--primary-color);"></i>
+                            <span>Doanh Thu &amp; Hoa Hồng Sàn</span>
+                        </h3>
+                        <p class="text-secondary small mb-0">Theo dõi nguồn thu từ dịch vụ Đẩy Top (2.000đ), Gói Sách VIP (10.000đ - 30.000đ) và quản lý giao dịch.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-primary-custom d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span>Thêm Giao Dịch</span>
+                        </button>
+                        <form th:action="@{/admin/transactions/seed-demo}" method="post">
+                            <button type="submit" class="btn btn-outline-success d-flex align-items-center gap-2 shadow-sm">
+                                <i class="bi bi-magic"></i>
+                                <span>Tạo GD Mẫu</span>
+                            </button>
+                        </form>
+                        <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#pricingConfigModal">
+                            <i class="bi bi-sliders"></i>
+                            <span>Biểu Phí Dịch Vụ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pending Notice Banner if any transactions are pending -->
+                <div th:if="${pendingTxnsCount > 0}" class="alert alert-warning border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between p-3 mb-4 rounded-3 gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-2.5 bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:44px;height:44px;">
+                            <i class="bi bi-bell-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <strong class="text-dark d-block">Có <span th:text="${pendingTxnsCount}">1</span> yêu cầu chuyển khoản Hoa Hồng Sàn 8% / Đẩy Top / VIP đang chờ duyệt!</strong>
+                            <small class="text-secondary">Sinh viên đã xác nhận chuyển khoản qua STK TPBank: <strong>5694 5888 888</strong> (Chủ TK: <strong>MAI VAN TUAN</strong>). Vui lòng kiểm tra tài khoản và bấm nút <strong>"Duyệt"</strong> bên dưới để xác nhận thu tiền và kích hoạt sách lên sàn!</small>
+                        </div>
+                    </div>
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">Cần Xử Lý Ngay</span>
+                </div>
+
+                <!-- 4 KPI Stat Cards for Revenue -->
+                <div class="row g-3 g-md-4 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Tổng Doanh Thu Thực Tế</span>
+                                <div class="admin-stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-success mb-1" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'POINT', 0, 'POINT') + ' đ'}">0 đ</h2>
+                            <small class="text-success fw-semibold d-flex align-items-center gap-1">
+                                <i class="bi bi-graph-up-arrow"></i> Đã duyệt thành công
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Hoa Hồng Sàn (8%)</span>
+                                <div class="admin-stat-icon" style="background: rgba(14, 165, 233, 0.15); color: #0ea5e9;">
+                                    <i class="bi bi-percent"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-dark mb-1" th:text="${totalCommissionTxns}">0</h2>
+                            <small class="text-info fw-semibold">
+                                Thu: <strong th:text="${#numbers.formatDecimal(totalCommissionRevenue != null ? totalCommissionRevenue : 0, 0, 'POINT', 0, 'POINT') + ' đ'}">0 đ</strong>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Lượt Đẩy Top (2.000đ)</span>
+                                <div class="admin-stat-icon" style="background: rgba(13, 148, 136, 0.15); color: #0d9488;">
+                                    <i class="bi bi-arrow-up-circle-fill"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-dark mb-1" th:text="${totalBumpTxns}">0</h2>
+                            <small class="text-secondary small">
+                                Thu: <strong th:text="${#numbers.formatDecimal(totalBumpTxns * 2000, 0, 'POINT', 0, 'POINT') + ' đ'}">0 đ</strong>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="admin-stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-secondary fw-semibold small">Gói Sách VIP Đã Bán</span>
+                                <div class="admin-stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                                    <i class="bi bi-star-fill"></i>
+                                </div>
+                            </div>
+                            <h2 class="fw-extrabold text-dark mb-1" th:text="${totalVipTxns}">0</h2>
+                            <small class="text-warning fw-semibold">
+                                Gói 7 ngày &amp; 30 ngày
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction History Table Card -->
+                <div class="admin-table-card">
+                    <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+                        <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-clock-history text-primary"></i>
+                            <span>Lịch Sử Giao Dịch Dịch Vụ Hoa Hồng</span>
+                        </h6>
+                        <span class="badge bg-light text-secondary border" th:text="'Tổng ' + ${allTransactions.size()} + ' giao dịch'">0 giao dịch</span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table admin-table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã GD</th>
+                                    <th>Khách Hàng (SV)</th>
+                                    <th>Giáo Trình Áp Dụng</th>
+                                    <th>Gói Dịch Vụ</th>
+                                    <th>Số Tiền</th>
+                                    <th>Cổng TT</th>
+                                    <th>Thời Gian</th>
+                                    <th>Trạng Thái</th>
+                                    <th class="text-end">Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(allTransactions)}">
+                                    <td colspan="9" class="text-center py-5 text-muted">
+                                        <i class="bi bi-wallet2 fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                                        Chưa có giao dịch hoa hồng nào được ghi nhận.<br>
+                                        <div class="d-flex justify-content-center gap-2 mt-3">
+                                            <button type="button" class="btn btn-sm btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
+                                                <i class="bi bi-plus-circle me-1"></i> Thêm giao dịch đầu tiên
+                                            </button>
+                                            <form th:action="@{/admin/transactions/seed-demo}" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-magic me-1"></i> Bấm nạp 4 GD mẫu
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:each="t : ${allTransactions}">
+                                    <td class="text-muted small fw-bold font-monospace" th:text="${t.transactionCode != null ? t.transactionCode : ('#TXN' + t.id)}">#TXN1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="seller-avatar-chip" th:text="${t.user != null ? #strings.substring(t.user.name, 0, 1) : 'S'}">S</div>
+                                            <div>
+                                                <div class="fw-bold text-dark small" th:text="${t.user != null ? t.user.name : 'Khách vãng lai'}">Sinh viên</div>
+                                                <small class="text-secondary" th:text="${t.user != null ? t.user.email : ''}"></small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a th:if="${t.book != null}" th:href="@{/sach/{id}(id=${t.book.id})}" target="_blank" class="fw-semibold text-dark text-decoration-none text-truncate d-block small" style="max-width: 180px;" th:text="${t.book.title}">Tên sách</a>
+                                        <span th:unless="${t.book != null}" class="text-muted small">N/A</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${t.type == 'COMMISSION_8%' or t.type == 'COMMISSION' or t.type == 'HOA_HONG'}" class="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-percent"></i> Hoa hồng sàn 8%
+                                        </span>
+                                        <span th:if="${t.type == 'BUMP_TOP'}" class="badge bg-info-subtle text-info-emphasis border border-info-subtle d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-arrow-up-circle-fill"></i> Đẩy Top
+                                        </span>
+                                        <span th:if="${t.type == 'VIP_7DAYS'}" class="badge bg-warning-subtle text-warning-emphasis border border-warning d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-star-fill text-warning"></i> VIP 7 Ngày
+                                        </span>
+                                        <span th:if="${t.type == 'VIP_30DAYS'}" class="badge bg-danger-subtle text-danger border border-danger-subtle d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-award-fill"></i> VIP 30 Ngày
+                                        </span>
+                                        <span th:if="${t.type != 'COMMISSION_8%' and t.type != 'COMMISSION' and t.type != 'HOA_HONG' and t.type != 'BUMP_TOP' and t.type != 'VIP_7DAYS' and t.type != 'VIP_30DAYS'}" class="badge bg-secondary" th:text="${t.type}">Dịch vụ</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-success" th:text="'+ ' + ${#numbers.formatDecimal(t.amount, 0, 'POINT', 0, 'POINT') + ' đ'}">+ 2.000 đ</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border font-monospace small" th:text="${t.paymentMethod}">TPBank</span>
+                                    </td>
+                                    <td class="text-secondary small" th:text="${t.createdAt != null ? #temporals.format(t.createdAt, 'dd/MM/yyyy HH:mm') : 'N/A'}">02/10/2026</td>
+                                    <td>
+                                        <span th:if="${t.status == 'SUCCESS'}" class="badge bg-success-subtle text-success border border-success-subtle d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-check-circle-fill"></i> Đã thu (OK)
+                                        </span>
+                                        <span th:if="${t.status == 'PENDING'}" class="badge bg-warning-subtle text-warning-emphasis border border-warning d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-hourglass-split"></i> Chờ duyệt
+                                        </span>
+                                        <span th:if="${t.status == 'FAILED'}" class="badge bg-danger-subtle text-danger border border-danger-subtle d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-x-circle-fill"></i> Thất bại
+                                        </span>
+                                        <span th:if="${t.status != 'SUCCESS' and t.status != 'PENDING' and t.status != 'FAILED'}" class="badge bg-secondary" th:text="${t.status}">Khác</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            <!-- Duyệt nhanh nếu PENDING -->
+                                            <form th:if="${t.status == 'PENDING'}" th:action="@{/admin/transactions/approve}" method="post" class="d-inline" onsubmit="return confirm('Xác nhận đã nhận chuyển khoản thành công và DUYỆT đẩy top/VIP cho sách này?');">
+                                                <input type="hidden" name="transactionId" th:value="${t.id}">
+                                                <button type="submit" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1 px-2 py-1 fw-bold" title="Duyệt nhận tiền và kích hoạt đẩy sách ngay">
+                                                    <i class="bi bi-check-lg"></i> Duyệt
+                                                </button>
+                                            </form>
+
+                                            <!-- Từ chối nếu PENDING -->
+                                            <form th:if="${t.status == 'PENDING'}" th:action="@{/admin/transactions/reject}" method="post" class="d-inline" onsubmit="return confirm('Xác nhận TỪ CHỐI giao dịch này (chưa nhận được tiền chuyển khoản)?');">
+                                                <input type="hidden" name="transactionId" th:value="${t.id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-warning p-1" title="Từ chối giao dịch">
+                                                    <i class="bi bi-x-lg"></i>
+                                                </button>
+                                            </form>
+
+                                            <!-- Sửa giao dịch button -->
+                                            <button type="button" class="btn btn-sm btn-outline-primary p-1" data-bs-toggle="modal" th:data-bs-target="'#editTxnModal' + ${t.id}" title="Sửa thông tin giao dịch">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+
+                                            <!-- Xóa giao dịch button -->
+                                            <form th:action="@{/admin/transactions/delete}" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa bản ghi giao dịch này khỏi sổ quỹ không?');">
+                                                <input type="hidden" name="transactionId" th:value="${t.id}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger p-1" title="Xóa giao dịch">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+
+                                        <!-- Modal Sửa Giao Dịch -->
+                                        <div class="modal fade text-start" th:id="'editTxnModal' + ${t.id}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog modal-dialog-centered">
+                                                <div class="modal-content border-0 shadow-lg rounded-4">
+                                                    <div class="modal-header border-bottom bg-light">
+                                                        <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                                                            <i class="bi bi-pencil-square text-primary"></i>
+                                                            <span>Sửa Giao Dịch #<span th:text="${t.id}"></span></span>
+                                                        </h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <form th:action="@{/admin/transactions/update}" method="post">
+                                                        <input type="hidden" name="transactionId" th:value="${t.id}">
+                                                        <div class="modal-body p-4">
+                                                            <div class="mb-3">
+                                                                <label class="form-label small fw-bold text-secondary">Mã giao dịch / Khách hàng</label>
+                                                                <input type="text" class="form-control bg-light" th:value="${(t.transactionCode != null ? t.transactionCode : ('#TXN' + t.id)) + ' - ' + (t.user != null ? t.user.name : 'Khách')}" readonly>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label small fw-bold text-secondary">Sách áp dụng</label>
+                                                                <input type="text" class="form-control bg-light" th:value="${t.book != null ? ('#' + t.book.id + ' - ' + t.book.title) : 'Không có'}" readonly>
+                                                            </div>
+                                                            <div class="row g-2 mb-3">
+                                                                <div class="col-6">
+                                                                    <label class="form-label small fw-bold text-dark">Loại Dịch Vụ</label>
+                                                                    <select name="type" class="form-select">
+                                                                        <option value="BUMP_TOP" th:selected="${t.type == 'BUMP_TOP'}">🚀 Đẩy Top (2.000đ)</option>
+                                                                        <option value="VIP_7DAYS" th:selected="${t.type == 'VIP_7DAYS'}">👑 VIP 7 Ngày (10.000đ)</option>
+                                                                        <option value="VIP_30DAYS" th:selected="${t.type == 'VIP_30DAYS'}">🔥 VIP 30 Ngày (30.000đ)</option>
+                                                                        <option value="COMMISSION_OFFLINE" th:selected="${t.type == 'COMMISSION_OFFLINE'}">📦 Hoa Hồng Ký Gửi</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="col-6">
+                                                                    <label class="form-label small fw-bold text-dark">Số Tiền (VNĐ)</label>
+                                                                    <input type="number" step="1000" min="0" name="amount" class="form-control fw-bold text-success" th:value="${t.amount}" required>
+                                                                </div>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label small fw-bold text-dark">Trạng Thái Giao Dịch</label>
+                                                                <select name="status" class="form-select">
+                                                                    <option value="PENDING" th:selected="${t.status == 'PENDING'}">⏳ PENDING (Chờ duyệt)</option>
+                                                                    <option value="SUCCESS" th:selected="${t.status == 'SUCCESS'}">✅ SUCCESS (Đã thu - Kích hoạt sách)</option>
+                                                                    <option value="FAILED" th:selected="${t.status == 'FAILED'}">❌ FAILED (Thất bại / Hủy)</option>
+                                                                </select>
+                                                                <div class="form-text small text-primary">Nếu đổi sang SUCCESS, sách sẽ được kích hoạt Đẩy Top hoặc Huy hiệu VIP ngay.</div>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label small fw-bold text-dark">Ghi Chú</label>
+                                                                <textarea name="note" class="form-control" rows="2" th:text="${t.note}" placeholder="Ghi chú chi tiết..."></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer border-top bg-light">
+                                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                            <button type="submit" class="btn btn-primary-custom fw-bold">
+                                                                <i class="bi bi-save me-1"></i> Lưu Cập Nhật
+                                                            </button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Modal Thêm Giao Dịch Mới -->
+                <div class="modal fade" id="addTransactionModal" tabindex="-1" aria-labelledby="addTransactionModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                            <div class="modal-header border-bottom bg-light">
+                                <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="addTransactionModalLabel">
+                                    <i class="bi bi-plus-circle-fill text-primary"></i> Thêm Giao Dịch Hoa Hồng Mới
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form th:action="@{/admin/transactions/create}" method="post">
+                                <div class="modal-body p-4">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-dark">Chọn Cuốn Sách Áp Dụng <span class="text-danger">*</span></label>
+                                        <select name="bookId" class="form-select" required>
+                                            <option value="" disabled selected>-- Chọn cuốn sách cần ghi nhận --</option>
+                                            <option th:each="b : ${allBooks}" th:value="${b.id}" th:text="'#' + ${b.id} + ' - ' + ${b.title} + ' (Người bán: ' + (${b.user != null ? b.user.name : 'N/A'}) + ')'"></option>
+                                        </select>
+                                    </div>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label small fw-bold text-dark">Loại Giao Dịch</label>
+                                            <select name="type" class="form-select" id="newTxnType" onchange="handleNewTxnTypeChange(this.value)">
+                                                <option value="BUMP_TOP" selected>🚀 Đẩy Top (2.000đ)</option>
+                                                <option value="VIP_7DAYS">👑 VIP 7 Ngày (10.000đ)</option>
+                                                <option value="VIP_30DAYS">🔥 VIP 30 Ngày (30.000đ)</option>
+                                                <option value="COMMISSION_OFFLINE">📦 Hoa Hồng Ký Gửi</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-bold text-dark">Số Tiền Thu (VNĐ)</label>
+                                            <input type="number" step="1000" min="0" name="amount" id="newTxnAmount" class="form-control fw-bold text-success" value="2000" required>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label small fw-bold text-dark">Cổng Thanh Toán</label>
+                                            <input type="text" name="paymentMethod" class="form-control" value="TPBank (5694 5888 888)">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-bold text-dark">Trạng Thái</label>
+                                            <select name="status" class="form-select">
+                                                <option value="SUCCESS" selected>✅ Đã thu (Kích hoạt ngay)</option>
+                                                <option value="PENDING">⏳ Chờ duyệt</option>
+                                                <option value="FAILED">❌ Thất bại</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-dark">Ghi Chú</label>
+                                        <textarea name="note" class="form-control" rows="2" placeholder="Ví dụ: Sinh viên chuyển khoản TPBank MAI VAN TUAN 5694 5888 888..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top bg-light">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                                    <button type="submit" class="btn btn-primary-custom fw-bold">
+                                        <i class="bi bi-check2-circle me-1"></i> Tạo Giao Dịch
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    function handleNewTxnTypeChange(val) {
+                        var amountInput = document.getElementById('newTxnAmount');
+                        if (!amountInput) return;
+                        if (val === 'BUMP_TOP') amountInput.value = '2000';
+                        else if (val === 'VIP_7DAYS') amountInput.value = '10000';
+                        else if (val === 'VIP_30DAYS') amountInput.value = '30000';
+                        else if (val === 'COMMISSION_OFFLINE') amountInput.value = '15000';
+                    }
+                </script>
+
+                <!-- Pricing Config Modal -->
+                <div class="modal fade" id="pricingConfigModal" tabindex="-1" aria-labelledby="pricingConfigModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4">
+                            <div class="modal-header border-bottom">
+                                <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2" id="pricingConfigModalLabel">
+                                    <i class="bi bi-sliders text-primary"></i> Biểu Phí Dịch Vụ Sàn (Hiện Hành)
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <strong class="text-dark">1. Dịch Vụ Đẩy Tin Lên Top (Bump)</strong>
+                                            <span class="badge bg-primary fs-7">2.000 đ / lượt</span>
+                                        </div>
+                                        <small class="text-secondary">Đưa bài đăng sách nhảy ngay lên vị trí đầu trang chủ và danh mục ngành.</small>
+                                    </div>
+
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <strong class="text-dark">2. Gói Sách VIP 7 Ngày</strong>
+                                            <span class="badge bg-warning text-dark fs-7">10.000 đ / 7 ngày</span>
+                                        </div>
+                                        <small class="text-secondary">Viền vàng phát sáng, huy hiệu VIP Nổi Bật, luôn ghim tại trang nhất.</small>
+                                    </div>
+
+                                    <div class="p-3 border rounded-3 bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <strong class="text-dark">3. Gói Sách VIP 30 Ngày (Tiết Kiệm)</strong>
+                                            <span class="badge bg-danger fs-7">30.000 đ / tháng</span>
+                                        </div>
+                                        <small class="text-secondary">Dành cho sinh viên bán combo cả bộ giáo trình năm học.</small>
+                                    </div>
+
+                                    <div class="p-3 border rounded-3" style="background: rgba(13, 148, 136, 0.08); border-color: var(--border-color) !important;">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <strong class="text-dark">4. Phí Hoa Hồng Ký Gửi Offline</strong>
+                                            <span class="badge bg-success fs-7">10% - 15%</span>
+                                        </div>
+                                        <small class="text-secondary">Áp dụng khi sinh viên ký gửi sách tại Hub KTX hoặc quán photocopy liên kết.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top">
+                                <button type="button" class="btn btn-primary-custom w-100" data-bs-dismiss="modal">Đã Hiểu</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- TAB 7: QUẢN LÝ ĐƠN HÀNG (ORDERS) -->
+            <!-- ============================================================== -->
+            <div th:if="${tab == 'orders'}">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-1">Quản Lý Đơn Đặt Sách</h4>
+                        <small class="text-secondary">Theo dõi và cập nhật trạng thái tất cả đơn đặt hàng trên sàn</small>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary fs-6 px-3 py-2 rounded-pill">
+                        Tổng: <strong th:text="${totalOrders}">0</strong> đơn
+                    </span>
+                </div>
+
+                <div class="admin-table-card p-3 p-md-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã Đơn</th>
+                                    <th>Người Mua</th>
+                                    <th>Địa Điểm Nhận</th>
+                                    <th>Tổng Tiền</th>
+                                    <th>Thanh Toán</th>
+                                    <th>Trạng Thái</th>
+                                    <th class="text-end">Cập Nhật</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(allOrders)}">
+                                    <td colspan="7" class="text-center text-muted py-4">Chưa có đơn hàng nào.</td>
+                                </tr>
+                                <tr th:each="o : ${allOrders}">
+                                    <td>
+                                        <a th:href="@{/don-hang/{id}(id=${o.id})}" target="_blank" class="fw-bold text-primary font-monospace text-decoration-none" th:text="'#' + ${o.orderCode}">#DH</a>
+                                        <div class="small text-muted" th:if="${o.createdAt != null}" th:text="${#temporals.format(o.createdAt, 'dd/MM HH:mm')}"></div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark" th:text="${o.receiverName}">SV</div>
+                                        <small class="text-muted" th:text="${o.receiverPhone}"></small>
+                                    </td>
+                                    <td>
+                                        <div class="small text-dark" th:text="${o.deliveryLocation}"></div>
+                                        <span class="badge bg-light text-secondary border small" th:text="${o.deliveryMethod == 'SHIP' ? 'Giao KTX/Nhà' : 'Tại trường'}"></span>
+                                    </td>
+                                    <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'POINT', 0, 'POINT') + ' đ'}">0 đ</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border" th:text="${o.paymentMethod == 'BANK_TRANSFER' ? 'CK TPBank' : 'COD'}"></span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${o.status == 'PENDING'}" class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                        <span th:if="${o.status == 'CONFIRMED'}" class="badge bg-info text-dark">Đã xác nhận</span>
+                                        <span th:if="${o.status == 'SHIPPING'}" class="badge bg-primary">Đang giao</span>
+                                        <span th:if="${o.status == 'COMPLETED'}" class="badge bg-success">Hoàn thành</span>
+                                        <span th:if="${o.status == 'CANCELLED'}" class="badge bg-secondary">Đã hủy</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form th:action="@{/admin/orders/status}" method="post" class="d-inline-flex gap-1 align-items-center">
+                                            <input type="hidden" name="orderId" th:value="${o.id}">
+                                            <select name="status" class="form-select form-select-sm" style="width: 140px;">
+                                                <option value="PENDING" th:selected="${o.status == 'PENDING'}">Chờ xác nhận</option>
+                                                <option value="CONFIRMED" th:selected="${o.status == 'CONFIRMED'}">Đã xác nhận</option>
+                                                <option value="SHIPPING" th:selected="${o.status == 'SHIPPING'}">Đang giao</option>
+                                                <option value="COMPLETED" th:selected="${o.status == 'COMPLETED'}">Hoàn thành</option>
+                                                <option value="CANCELLED" th:selected="${o.status == 'CANCELLED'}">Hủy đơn</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-primary">Lưu</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Back to Top Button -->
+<div th:replace="~{fragments/footer :: back-to-top}"></div>
+
+<!-- Toast Container -->
+<div th:replace="~{fragments/footer :: toast-container}"></div>
+
+<!-- Bootstrap JS Bundle & Main App JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+
+</body>
+</html>
