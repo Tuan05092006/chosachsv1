@@ -337,13 +337,28 @@
                         Quét mã QR bằng ứng dụng ngân hàng hoặc ví điện tử để chuyển khoản phí đẩy bài:
                     </p>
                     
-                    <!-- TPBank QR Image -->
+                    <!-- TPBank QR Image (VietQR động tự điền số tiền & nội dung TOP) -->
                     <div class="d-inline-block p-2 bg-white border rounded-3 shadow-sm mb-3">
-                        <img th:src="@{/images/tpbank-qr.jpg}" 
+                        <img th:src="'https://img.vietqr.io/image/TPB-56945888888-compact2.png?amount=2000&addInfo=TOP+' + ${book.id} + '&accountName=MAI%20VAN%20TUAN'"
                              src="/images/tpbank-qr.jpg"
+                             onerror="this.src='/images/tpbank-qr.jpg'"
                              alt="Mã QR TPBank Đẩy Top" 
                              class="img-fluid rounded-2" 
                              style="max-width: 250px; max-height: 480px; object-fit: contain;">
+                    </div>
+
+                    <div id="bumpStatusBox" class="alert alert-light border py-2 px-3 small text-start mb-3 d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                            <span>Đang chờ App ngân hàng báo chuyển khoản về máy...</span>
+                        </div>
+                    </div>
+                    <div id="bumpSuccessBox" class="alert alert-success border-0 shadow-sm py-3 px-3 small text-start mb-3 d-none">
+                        <div class="fw-bold text-success d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-check-circle-fill fs-5"></i>
+                            <span>Chuyển Tiền Thành Công!</span>
+                        </div>
+                        <div data-success-msg>Sách đã được đẩy lên Top 1 tự động.</div>
                     </div>
 
                     <div class="p-3 bg-light rounded-3 text-start small mb-3 border">
@@ -381,6 +396,12 @@
                             <span>Tôi Đã Chuyển Khoản 2.000đ (Gửi Duyệt)</span>
                         </button>
                     </form>
+                    <button th:if="${session.loggedInUser != null and #strings.equalsIgnoreCase(session.loggedInUser.role, 'admin')}"
+                            type="button"
+                            class="btn btn-outline-success btn-sm w-100 mt-2 fw-semibold"
+                            th:attr="onclick=|simulateLocalTransfer('TOP ${book.id}', 2000)|">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Test Giả Lập App Báo Tiền 2.000đ (Local)
+                    </button>
                 </div>
             </div>
         </div>
@@ -401,13 +422,28 @@
                         Sách VIP được gắn huy hiệu nổi bật viền vàng, luôn ưu tiên hiển thị ở vị trí đầu trang chủ và đầu kết quả tìm kiếm!
                     </p>
 
-                    <!-- TPBank QR Image -->
+                    <!-- TPBank QR Image (VietQR động theo gói VIP) -->
                     <div class="d-inline-block p-2 bg-white border rounded-3 shadow-sm mb-3">
-                        <img th:src="@{/images/tpbank-qr.jpg}" 
+                        <img id="vipQrImg"
+                             th:data-book-id="${book.id}"
+                             th:src="'https://img.vietqr.io/image/TPB-56945888888-compact2.png?amount=10000&addInfo=VIP+' + ${book.id} + '&accountName=MAI%20VAN%20TUAN'"
                              src="/images/tpbank-qr.jpg"
+                             onerror="this.src='/images/tpbank-qr.jpg'"
                              alt="Mã QR TPBank Nâng Cấp VIP" 
                              class="img-fluid rounded-2" 
                              style="max-width: 250px; max-height: 480px; object-fit: contain;">
+                    </div>
+
+                    <div id="vipStatusBox" class="alert alert-light border py-2 px-3 small text-start mb-3 d-flex align-items-center gap-2">
+                        <span class="spinner-border spinner-border-sm text-warning" role="status"></span>
+                        <span>Đang chờ App ngân hàng báo chuyển khoản về máy...</span>
+                    </div>
+                    <div id="vipSuccessBox" class="alert alert-success border-0 shadow-sm py-3 px-3 small text-start mb-3 d-none">
+                        <div class="fw-bold text-success d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-check-circle-fill fs-5"></i>
+                            <span>Chuyển Tiền Thành Công!</span>
+                        </div>
+                        <div data-success-msg>Gói Sách VIP đã được kích hoạt tự động.</div>
                     </div>
 
                     <form th:action="@{/payment/upgrade-vip}" method="post">
@@ -415,7 +451,7 @@
 
                         <div class="mb-3 text-start">
                             <label class="form-label small fw-bold text-dark">Chọn gói thời hạn VIP:</label>
-                            <select name="days" class="form-select">
+                            <select name="days" id="vipDaysSelect" class="form-select">
                                 <option value="7" selected>👑 Gói VIP 7 Ngày - 10.000 VNĐ</option>
                                 <option value="30">🔥 Gói VIP 30 Ngày (Tiết kiệm) - 30.000 VNĐ</option>
                             </select>
@@ -450,6 +486,12 @@
                             <span>Tôi Đã Chuyển Khoản Gói VIP (Gửi Duyệt)</span>
                         </button>
                     </form>
+                    <button th:if="${session.loggedInUser != null and #strings.equalsIgnoreCase(session.loggedInUser.role, 'admin')}"
+                            type="button"
+                            id="simulateVipBtn"
+                            class="btn btn-outline-success btn-sm w-100 mt-2 fw-semibold">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Test Giả Lập App Báo Tiền VIP (Local)
+                    </button>
                 </div>
             </div>
         </div>
@@ -468,5 +510,62 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/main.js}"></script>
+<script th:inline="javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    var bookId = /*[[${book.id}]]*/ 0;
+    var stopBump = null;
+    var stopVip = null;
+
+    var bumpModal = document.getElementById('bumpTopModal');
+    if (bumpModal) {
+        bumpModal.addEventListener('shown.bs.modal', function () {
+            if (stopBump) stopBump();
+            stopBump = window.startPaymentPolling({
+                type: 'BUMP_TOP',
+                targetId: bookId,
+                since: Date.now(),
+                statusBoxId: 'bumpStatusBox',
+                successBoxId: 'bumpSuccessBox'
+            });
+        });
+        bumpModal.addEventListener('hidden.bs.modal', function () {
+            if (stopBump) { stopBump(); stopBump = null; }
+        });
+    }
+
+    var vipModal = document.getElementById('upgradeVipModal');
+    var vipDaysSelect = document.getElementById('vipDaysSelect');
+    var vipQrImg = document.getElementById('vipQrImg');
+    if (vipDaysSelect && vipQrImg) {
+        vipDaysSelect.addEventListener('change', function () {
+            var amt = Number(this.value) >= 30 ? 30000 : 10000;
+            vipQrImg.src = 'https://img.vietqr.io/image/TPB-56945888888-compact2.png?amount=' + amt + '&addInfo=VIP+' + bookId + '&accountName=MAI%20VAN%20TUAN';
+        });
+    }
+    if (vipModal) {
+        vipModal.addEventListener('shown.bs.modal', function () {
+            if (stopVip) stopVip();
+            stopVip = window.startPaymentPolling({
+                type: 'VIP',
+                targetId: bookId,
+                since: Date.now(),
+                statusBoxId: 'vipStatusBox',
+                successBoxId: 'vipSuccessBox'
+            });
+        });
+        vipModal.addEventListener('hidden.bs.modal', function () {
+            if (stopVip) { stopVip(); stopVip = null; }
+        });
+    }
+
+    var simVipBtn = document.getElementById('simulateVipBtn');
+    if (simVipBtn) {
+        simVipBtn.addEventListener('click', function () {
+            var amt = (vipDaysSelect && Number(vipDaysSelect.value) >= 30) ? 30000 : 10000;
+            window.simulateLocalTransfer('VIP ' + bookId, amt);
+        });
+    }
+});
+</script>
 </body>
 </html>

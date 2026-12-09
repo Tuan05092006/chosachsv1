@@ -84,12 +84,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const revealObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry, index) {
                 if (entry.isIntersecting) {
-                    // Stagger delay based on sibling index
-                    const siblings = entry.target.parentElement ? 
+                    const siblings = entry.target.parentElement ?
                         Array.from(entry.target.parentElement.children).filter(function(el) { return el.hasAttribute('data-reveal'); }) : [];
                     const siblingIndex = siblings.indexOf(entry.target);
                     const delay = siblingIndex >= 0 ? siblingIndex * 80 : 0;
-                    
+
                     setTimeout(function () {
                         entry.target.classList.add('revealed');
                     }, delay);
@@ -102,7 +101,6 @@ document.addEventListener('DOMContentLoaded', function () {
             revealObserver.observe(el);
         });
 
-        // Safety fallback: reveal all elements after 1s in case observer doesn't trigger
         setTimeout(function() {
             revealElements.forEach(function(el) {
                 el.classList.add('revealed');
@@ -176,7 +174,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         imageUrlInput.addEventListener('input', updatePreview);
         imageUrlInput.addEventListener('change', updatePreview);
-        // Initial preview if value exists
         if (imageUrlInput.value) updatePreview();
     }
 
@@ -317,5 +314,86 @@ document.addEventListener('DOMContentLoaded', function () {
         progObs.observe(progressFill);
     }
 
-});
+    /* ========================
+       14. AUTO PAYMENT POLLING & LOCAL WEBHOOK TEST
+       ======================== */
+    window.startPaymentPolling = function (opts) {
+        if (!opts || !opts.type || !opts.targetId) return null;
+        var stopped = false;
+        var since = opts.since || Date.now();
+        var timer = setInterval(function () {
+            if (stopped) {
+                clearInterval(timer);
+                return;
+            }
+            var url = '/api/payment/status?type=' + encodeURIComponent(opts.type)
+                + '&targetId=' + encodeURIComponent(opts.targetId)
+                + '&since=' + encodeURIComponent(since);
+            fetch(url, { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data && data.paid) {
+                        stopped = true;
+                        clearInterval(timer);
+                        if (opts.statusBoxId) {
+                            var st = document.getElementById(opts.statusBoxId);
+                            if (st) st.classList.add('d-none');
+                        }
+                        if (opts.successBoxId) {
+                            var sb = document.getElementById(opts.successBoxId);
+                            if (sb) {
+                                sb.classList.remove('d-none');
+                                var msgEl = sb.querySelector('[data-success-msg]');
+                                if (msgEl && data.message) msgEl.textContent = data.message;
+                            }
+                        }
+                        if (window.showToast) {
+                            showToast(data.message || 'Chuyển tiền thành công!', 'success');
+                        }
+                        if (typeof opts.onPaid === 'function') {
+                            opts.onPaid(data);
+                        } else if (opts.reloadOnPaid !== false) {
+                            setTimeout(function () { window.location.reload(); }, 1800);
+                        }
+                    }
+                })
+                .catch(function () {});
+        }, 3000);
+        return function stopPolling() {
+            stopped = true;
+            clearInterval(timer);
+        };
+    };
 
+    window.simulateLocalTransfer = function (content, amount, feedbackElId) {
+        var params = new URLSearchParams();
+        params.append('content', content || '');
+        params.append('amount', String(amount || 0));
+        return fetch('/api/payment/simulate-local', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: params.toString()
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                var ok = data && data.success;
+                if (window.showToast) {
+                    showToast(data.message || (ok ? 'Chuyển tiền thành công!' : 'Không khớp mã giao dịch'), ok ? 'success' : 'warning');
+                }
+                if (feedbackElId) {
+                    var el = document.getElementById(feedbackElId);
+                    if (el) {
+                        el.classList.remove('d-none', 'alert-success', 'alert-warning', 'alert-danger');
+                        el.classList.add(ok ? 'alert-success' : 'alert-warning');
+                        el.textContent = data.message || '';
+                    }
+                }
+                return data;
+            })
+            .catch(function (err) {
+                if (window.showToast) showToast('Lỗi gọi API giả lập local!', 'error');
+                return { success: false, message: String(err) };
+            });
+    };
+
+});

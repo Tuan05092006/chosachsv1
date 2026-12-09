@@ -153,12 +153,25 @@
 
                                 <!-- Khung ảnh VietQR tự động sinh theo STK & số tiền hoa hồng -->
                                 <div class="qr-box p-3 bg-light rounded-3 border d-inline-block shadow-2xs mb-3" style="max-width: 290px;">
-                                    <img th:src="'https://img.vietqr.io/image/TPB-56945888888-compact2.png?amount=' + ${#numbers.formatDecimal(book.commissionFee, 0, 'POINT', 0, 'POINT')} + '&addInfo=HOAHONG+' + ${book.id} + '&accountName=MAI%20VAN%20TUAN'"
+                                    <img th:src="'https://img.vietqr.io/image/TPB-56945888888-compact2.png?amount=' + ${#numbers.formatInteger(book.commissionFee, 1)} + '&addInfo=HOAHONG+' + ${book.id} + '&accountName=MAI%20VAN%20TUAN'"
                                          src="/images/tpbank-qr.jpg"
                                          onerror="this.src='/images/tpbank-qr.jpg'"
                                          alt="Mã QR Chuyển Khoản Hoa Hồng 8%"
                                          class="img-fluid rounded-2"
                                          style="width: 250px; height: 250px; object-fit: contain;">
+                                </div>
+
+                                <div id="commissionStatusBox" th:if="${book.status == 'pending_approval'}" class="alert alert-light border py-2 px-3 small text-start mb-3 d-flex align-items-center gap-2">
+                                    <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                                    <span>Đang chờ App ngân hàng báo chuyển khoản về máy...</span>
+                                </div>
+                                <div id="commissionSuccessBox" class="alert alert-success border-0 shadow-sm py-3 px-3 small text-start mb-3"
+                                     th:classappend="${book.status == 'available' ? '' : 'd-none'}">
+                                    <div class="fw-bold text-success d-flex align-items-center gap-2 mb-1">
+                                        <i class="bi bi-check-circle-fill fs-5"></i>
+                                        <span>Chuyển Tiền Thành Công!</span>
+                                    </div>
+                                    <div data-success-msg>Phí hoa hồng đã được xác nhận và tin sách đã hiển thị công khai!</div>
                                 </div>
 
                                 <div class="small text-muted mb-4 px-2" style="line-height: 1.6;">
@@ -173,6 +186,12 @@
                                         <span>Tôi Đã Chuyển Khoản Hoa Hồng Thành Công</span>
                                     </button>
                                 </form>
+                                <button th:if="${session.loggedInUser != null and #strings.equalsIgnoreCase(session.loggedInUser.role, 'admin') and book.status == 'pending_approval'}"
+                                        type="button"
+                                        class="btn btn-outline-success btn-sm w-100 mt-1 mb-2 fw-semibold"
+                                        th:attr="onclick=|simulateLocalTransfer('HOAHONG ${book.id}', ${#numbers.formatInteger(book.commissionFee, 1)})|">
+                                    <i class="bi bi-lightning-charge-fill me-1"></i> Test Giả Lập App Báo Tiền Hoa Hồng (Local)
+                                </button>
 
                                 <div class="d-flex justify-content-center gap-2 mt-3">
                                     <a th:href="@{/sach/{id}(id=${book.id})}" class="btn btn-sm btn-outline-secondary">
@@ -219,6 +238,21 @@ function copyText(str, msg) {
         alert(msg || 'Đã sao chép vào bộ nhớ tạm!');
     });
 }
+</script>
+<script th:inline="javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    var status = /*[[${book.status}]]*/ 'pending_approval';
+    var bookId = /*[[${book.id}]]*/ 0;
+    if (status === 'pending_approval' && window.startPaymentPolling) {
+        window.startPaymentPolling({
+            type: 'COMMISSION',
+            targetId: bookId,
+            since: 0,
+            statusBoxId: 'commissionStatusBox',
+            successBoxId: 'commissionSuccessBox'
+        });
+    }
+});
 </script>
 </body>
 </html>

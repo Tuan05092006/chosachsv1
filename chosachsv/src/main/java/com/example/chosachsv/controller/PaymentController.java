@@ -32,7 +32,8 @@ public class PaymentController {
     @PostMapping("/bump-top")
     public String bumpTop(@RequestParam("bookId") Long bookId,
                           @RequestParam(value = "redirect", required = false) String redirectUrl,
-                          HttpSession session) {
+                          HttpSession session,
+                          org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttrs) {
         Book book = bookRepository.findById(bookId).orElse(null);
         if (book == null) {
             return "redirect:/?error=book_not_found";

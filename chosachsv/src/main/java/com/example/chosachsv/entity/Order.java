@@ -38,6 +38,9 @@ public class Order {
     @Column(name = "payment_method", nullable = false, length = 30)
     private String paymentMethod = "COD"; // COD, BANK_TRANSFER
 
+    @Column(name = "payment_status", length = 30)
+    private String paymentStatus = "UNPAID"; // UNPAID, PAID
+
     @Column(columnDefinition = "TEXT")
     private String note;
 
@@ -148,6 +151,14 @@ public class Order {
 
     public void setPaymentMethod(String paymentMethod) {
         this.paymentMethod = paymentMethod;
+    }
+
+    public String getPaymentStatus() {
+        return "PAID".equalsIgnoreCase(paymentStatus) ? "PAID" : "UNPAID";
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
     }
 
     public String getNote() {

@@ -1,0 +1,6 @@
+.git
+.idea
+.vscode
+chosachsv/target
+**/target
+*.log

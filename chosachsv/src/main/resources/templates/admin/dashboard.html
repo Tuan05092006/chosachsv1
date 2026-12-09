@@ -1010,6 +1010,44 @@
                     </div>
                 </div>
 
+                <!-- Local App Webhook Config & Simulator Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4" style="background: linear-gradient(135deg, rgba(13, 148, 136, 0.06), rgba(2, 132, 199, 0.05)); border: 1px solid var(--border-color) !important;">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-7">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-success rounded-pill"><i class="bi bi-broadcast me-1"></i>Local Webhook Sẵn Sàng</span>
+                                <h6 class="fw-bold text-dark mb-0">Cài Qua App Báo Biến Động Số Dư Về Máy (TPBank 5694 5888 888)</h6>
+                            </div>
+                            <p class="small text-secondary mb-2">
+                                Khi khách chuyển tiền, App trên điện thoại (<strong>MacroDroid / Notification Forwarder</strong> cùng Wi-Fi hoặc <strong>SePay / Casso</strong>) gửi POST JSON vào URL dưới đây, web sẽ tự đổi trạng thái sang <strong>Chuyển tiền thành công</strong> và gửi Gmail về máy bạn:
+                            </p>
+                            <div class="small bg-white rounded-3 p-2.5 border font-monospace">
+                                <div class="mb-1"><span class="text-muted">URL LAN (App điện thoại cùng Wi-Fi):</span> <strong class="text-primary" th:text="'http://' + ${serverLanIp} + ':8080/api/payment/webhook'">http://192.168.1.215:8080/api/payment/webhook</strong></div>
+                                <div class="mb-1"><span class="text-muted">URL Localhost:</span> <strong class="text-dark">http://localhost:8080/api/payment/webhook</strong></div>
+                                <div><span class="text-muted">Secret / Header <code>X-Webhook-Secret</code>:</span> <strong class="text-danger" th:text="${webhookSecret}">chosachsv-webhook-2026</strong></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="bg-white rounded-3 p-3 border shadow-2xs">
+                                <div class="fw-bold small text-dark mb-2"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Test Nhanh App Báo Tiền (Local)</div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-7">
+                                        <input type="text" id="localSimContent" class="form-control form-control-sm font-monospace" placeholder="VD: VIP 1, TOP 1, HOAHONG 1, DH...">
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="number" id="localSimAmount" class="form-control form-control-sm" value="10000" min="0" step="1000" placeholder="Số tiền">
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-success w-100 fw-bold"
+                                        onclick="window.simulateLocalTransfer(document.getElementById('localSimContent').value, document.getElementById('localSimAmount').value, 'localSimFeedback').then(function(d){ if(d && d.success){ setTimeout(function(){ location.reload(); }, 1200); } })">
+                                    <i class="bi bi-send-check me-1"></i> Giả Lập Nhận Tiền Thành Công
+                                </button>
+                                <div id="localSimFeedback" class="alert py-1.5 px-2 small mt-2 mb-0 d-none"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Pending Notice Banner if any transactions are pending -->
                 <div th:if="${pendingTxnsCount > 0}" class="alert alert-warning border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between p-3 mb-4 rounded-3 gap-3">
                     <div class="d-flex align-items-center gap-3">

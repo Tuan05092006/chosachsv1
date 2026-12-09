@@ -171,10 +171,33 @@
             <!-- QR chuyển khoản nếu chọn BANK_TRANSFER và tổng tiền > 0 -->
             <div class="card border-0 shadow-sm rounded-4 p-4 text-center"
                  th:if="${order.paymentMethod == 'BANK_TRANSFER' and order.totalAmount > 0 and order.status != 'CANCELLED'}">
-                <h6 class="fw-bold text-dark mb-2">Mã QR Thanh Toán TPBank</h6>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="fw-bold text-dark mb-0">Mã QR Thanh Toán TPBank</h6>
+                    <span th:if="${order.paymentStatus == 'PAID'}" class="badge bg-success rounded-pill px-2.5 py-1">
+                        <i class="bi bi-check-circle-fill me-1"></i>Đã thanh toán
+                    </span>
+                    <span th:unless="${order.paymentStatus == 'PAID'}" class="badge bg-warning text-dark rounded-pill px-2.5 py-1">
+                        Chờ chuyển khoản
+                    </span>
+                </div>
                 <p class="text-muted small mb-3">Quét mã để thanh toán đơn hàng <strong class="font-monospace" th:text="${order.orderCode}"></strong></p>
                 <div class="d-inline-block p-2 bg-white border rounded-3 shadow-xs mb-3">
-                    <img th:src="@{/images/tpbank-qr.jpg}" alt="QR TPBank" class="img-fluid rounded-2" style="max-width: 210px;">
+                    <img th:src="'https://img.vietqr.io/image/TPB-56945888888-compact2.png?amount=' + ${#numbers.formatInteger(order.totalAmount, 1)} + '&addInfo=' + ${order.orderCode} + '&accountName=MAI%20VAN%20TUAN'"
+                         src="/images/tpbank-qr.jpg"
+                         onerror="this.src='/images/tpbank-qr.jpg'"
+                         alt="QR TPBank" class="img-fluid rounded-2" style="max-width: 210px;">
+                </div>
+                <div id="orderPayStatusBox" th:if="${order.paymentStatus != 'PAID'}" class="alert alert-light border py-2 px-3 small text-start mb-3 d-flex align-items-center gap-2">
+                    <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                    <span>Đang chờ App ngân hàng báo chuyển khoản về máy...</span>
+                </div>
+                <div id="orderPaySuccessBox" class="alert alert-success border-0 shadow-sm py-3 px-3 small text-start mb-3"
+                     th:classappend="${order.paymentStatus == 'PAID' ? '' : 'd-none'}">
+                    <div class="fw-bold text-success d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <span>Chuyển Tiền Thành Công!</span>
+                    </div>
+                    <div data-success-msg>Đơn hàng đã được thanh toán qua TPBank.</div>
                 </div>
                 <div class="small text-start bg-light p-3 rounded-3 border">
                     <div class="d-flex justify-content-between mb-1">
@@ -194,6 +217,12 @@
                         <strong class="font-monospace" th:text="${order.orderCode}">DH</strong>
                     </div>
                 </div>
+                <button th:if="${isAdmin and order.paymentStatus != 'PAID'}"
+                        type="button"
+                        class="btn btn-outline-success btn-sm w-100 mt-3 fw-semibold"
+                        th:attr="onclick=|simulateLocalTransfer('${order.orderCode}', ${#numbers.formatInteger(order.totalAmount, 1)})|">
+                    <i class="bi bi-lightning-charge-fill me-1"></i> Test Giả Lập App Báo Tiền Đơn Hàng (Local)
+                </button>
             </div>
         </div>
     </div>
@@ -205,5 +234,22 @@
 <div th:replace="~{fragments/footer :: toast-container}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/main.js}"></script>
+<script th:inline="javascript">
+document.addEventListener('DOMContentLoaded', function () {
+    var paymentMethod = /*[[${order.paymentMethod}]]*/ 'COD';
+    var paymentStatus = /*[[${order.paymentStatus}]]*/ 'UNPAID';
+    var orderStatus = /*[[${order.status}]]*/ 'PENDING';
+    var orderId = /*[[${order.id}]]*/ 0;
+    if (paymentMethod === 'BANK_TRANSFER' && paymentStatus !== 'PAID' && orderStatus !== 'CANCELLED' && window.startPaymentPolling) {
+        window.startPaymentPolling({
+            type: 'ORDER',
+            targetId: orderId,
+            since: 0,
+            statusBoxId: 'orderPayStatusBox',
+            successBoxId: 'orderPaySuccessBox'
+        });
+    }
+});
+</script>
 </body>
 </html>

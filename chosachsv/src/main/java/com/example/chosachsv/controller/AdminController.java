@@ -18,10 +18,12 @@ import com.example.chosachsv.repository.UserRepository;
 import com.example.chosachsv.service.OrderService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +58,9 @@ public class AdminController {
 
     @Autowired
     private OrderService orderService;
+
+    @Value("${app.payment.webhook-secret:chosachsv-webhook-2026}")
+    private String webhookSecret;
 
     // Helper kiểm tra quyền Admin
     private boolean isAdmin(HttpSession session) {
@@ -191,6 +196,14 @@ public class AdminController {
         model.addAttribute("allOrders", allOrders);
         model.addAttribute("totalOrders", allOrders.size());
         model.addAttribute("pendingOrdersCount", pendingOrdersCount);
+
+        String lanIp = "localhost";
+        try {
+            lanIp = InetAddress.getLocalHost().getHostAddress();
+        } catch (Exception ignored) {
+        }
+        model.addAttribute("webhookSecret", webhookSecret);
+        model.addAttribute("serverLanIp", lanIp);
 
         return "admin/dashboard";
     }
@@ -386,6 +399,7 @@ public class AdminController {
         Transaction txn = transactionRepository.findById(transactionId).orElse(null);
         if (txn != null) {
             txn.setStatus("SUCCESS");
+            txn.setCreatedAt(java.time.LocalDateTime.now());
             if (txn.getBook() != null) {
                 Book book = txn.getBook();
                 if ("BUMP_TOP".equalsIgnoreCase(txn.getType())) {

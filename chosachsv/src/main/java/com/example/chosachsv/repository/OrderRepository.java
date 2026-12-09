@@ -7,11 +7,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByBuyerIdOrderByCreatedAtDesc(Long buyerId);
     List<Order> findAllByOrderByCreatedAtDesc();
+    Optional<Order> findByOrderCodeIgnoreCase(String orderCode);
 
     @Query("SELECT DISTINCT o FROM Order o JOIN o.items i WHERE i.seller.id = :sellerId ORDER BY o.createdAt DESC")
     List<Order> findOrdersBySellerId(@Param("sellerId") Long sellerId);
